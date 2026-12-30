@@ -7,11 +7,11 @@ import { fileURLToPath } from 'node:url'
 
 export const DIR = path.dirname(fileURLToPath(import.meta.url))
 export const HOME = process.env.AGENTTALK_HOME || path.join(os.homedir(), '.agenttalk')
-const DEFAULTS = { owner: '', machines: [], office: { enabled: false } }
+const DEFAULTS = { owner: '', machines: [], office: { enabled: false }, coordinator: 'Codex', watchdog: { enabled: true, idleMs: 25000, maxNudges: 15, maxHops: 80 } }
 export function settings() {
   const read = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch { return null } }
   const s = read(path.join(HOME, 'config.json')) || read(path.join(DIR, 'config.json')) || {}
-  return { ...DEFAULTS, ...s, machines: Array.isArray(s.machines) ? s.machines : [], office: s.office || DEFAULTS.office }
+  return { ...DEFAULTS, ...s, machines: Array.isArray(s.machines) ? s.machines : [], office: s.office || DEFAULTS.office, watchdog: { ...DEFAULTS.watchdog, ...(s.watchdog || {}) } }
 }
 // 방 주인 이름: 설정에 없으면 언어에 맞는 일반 이름
 export const ownerName = (lang = 'ko') => settings().owner || (lang === 'en' ? 'the room owner' : '방 주인')

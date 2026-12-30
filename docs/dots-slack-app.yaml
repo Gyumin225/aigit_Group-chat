@@ -1,14 +1,26 @@
-# Slack app for the AIGIT ↔ ChatGPT Dots bridge.
-# api.slack.com/apps → Create New App → From a manifest → paste this → Install to Workspace → copy the "User OAuth Token" (xoxp-…).
+# Slack app manifest for the AIGIT ↔ Multi-Bot Slack Channel bridge (닷츠 · 뮤즈 · 피클 + custom bots).
+#
+# 기존 앱 업데이트 / 재설치 방법:
+# 1. https://api.slack.com/apps → 기존 "AIGIT Dots bridge" 앱 선택 (또는 Create New App → From a manifest)
+# 2. Features → App Manifest → 아래 내용 붙여넣기 → Save Changes
+# 3. Settings → Install App → Reinstall to Workspace (새 권한 승인)
+# 4. OAuth & Permissions → "User OAuth Token" (xoxp-…) 복사
+# 5. AIGIT 설정 → 슬랙 단톡방에 새 토큰 입력 → 단톡방 채널 선택 → 각 봇 매핑 후 저장
+#
+# (단톡방이 비공개 채널이면 해당 채널에 이 Slack 사용자와 닷츠/뮤즈/피클 봇을 먼저 초대해 두세요.)
 display_information:
-  name: AIGIT Dots bridge
-  description: Lets AIGIT send your messages to your ChatGPT dot in a Slack DM and read its replies.
+  name: AIGIT Slack bridge
+  description: Bridges AIGIT rooms with a shared Slack channel for Dots, Muse, Pickle, and custom Slack bots.
 oauth_config:
   scopes:
     user:
       - chat:write
-      - im:history
+      - channels:read
+      - channels:history
+      - groups:read
+      - groups:history
       - im:read
+      - im:history
       - users:read
 settings:
   org_deploy_enabled: false

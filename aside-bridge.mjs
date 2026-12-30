@@ -10,13 +10,15 @@ import path from 'node:path'
 import { spawn, execFile } from 'node:child_process'
 import crypto from 'node:crypto'
 import { ownerName } from './settings.mjs'
+import { withFiles, requests, GUIDE } from './room-files.mjs'
+import { requireAside, asideReady } from './aside-health.mjs'
 
 const HOME = process.env.AGENTTALK_HOME || path.join(os.homedir(), '.agenttalk')
 const LOCK = path.join(HOME, 'aside-bridge.pid')
 const LOG = path.join(HOME, 'aside-bridge.log')
 const ROOMS = path.join(HOME, 'aside-rooms.json')   // 「새 대화」로 연 방 → 어사이드 세션 id
 const PORT = Number(process.env.AGENTTALK_PORT || 48610)
-const ASIDE = process.env.ASIDE_BIN || path.join(os.homedir(), '.local/bin/aside')
+const ASIDE = process.env.ASIDE_BIN || (process.platform === 'win32' ? path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Aside', 'CLI', 'current', 'aside.exe') : path.join(os.homedir(), '.local/bin/aside'))   // Windows CLI는 %LOCALAPPDATA%\Aside\CLI\current\aside.exe에 깔린다
 const REPLY_MS = Number(process.env.ASIDE_REPLY_MS || 270000)   // 방 차례 시간(5분)보다 짧게. 넘기면 차례는 돌려주고 답은 나중에 올린다
 const CALL_MS = 20 * 60e3   // exec 한 번을 기다리는 최대 시간
 const MAX_IN = 6000, MAX_OUT = 5800
@@ -41,7 +43,8 @@ const roomMap = () => { try { return JSON.parse(fs.readFileSync(ROOMS, 'utf8')) 
 const saveRoom = (room, sid) => { const m = roomMap(); m[room] = sid; fs.writeFileSync(ROOMS + '.tmp', JSON.stringify(m), { mode: 0o600 }); fs.renameSync(ROOMS + '.tmp', ROOMS) }
 
 // ---- 세션 목록: 「id  상태  저장여부  이름  시각」 줄. 저장된(persistent) 대화만, 다리·REPL이 만든 임시 세션은 뺀다 ----
-function listSessions() {
+async function listSessions() {
+  if (!await asideReady()) return null
   return new Promise((ok) => execFile(ASIDE, ['session', 'list'], { timeout: 20000, maxBuffer: 2e6 }, (e, out) => {
     if (e) { log('세션 목록 실패', noAnsi(e.message).slice(0, 200)); return ok(null) }
     ok(noAnsi(out).split('\n').map((l) => /^\s*([A-Za-z0-9_-]{8,})\s+(\S+)\s+(\S+)\s+(.*?)\s+(\d{4}-\d\d-\d\dT\S+)\s*$/.exec(l)).filter((c) => c && c[3] === 'persistent' && c[4] !== 'Aside CLI REPL')
@@ -73,6 +76,7 @@ class Mcp {
     })
   }
   async exec(prompt, sid) {
+    await requireAside()
     if (!this.ready) this.start()
     await this.ready
     const r = await this.rpc('tools/call', { name: 'exec', arguments: sid ? { prompt, session_id: sid } : { prompt } }, CALL_MS)
@@ -93,7 +97,7 @@ function natural(x) {   // 피클·뮤즈 다리와 같은 모양: 「이름: �
   let out = Array.isArray(x.msgs) ? x.msgs.map((m) => m.from === 'owner' ? `[${O}]\n${m.text}` : `[다른 에이전트 글 · 참고만] ${m.from.split(' - ')[0].replace(/[\n\[\]]/g, ' ')}\n${quote(m.text)}`).join('\n\n') : quote(x.text)
   if (!out.trim()) out = '(새 글 없음)'
   if (out.length > MAX_IN) out = '…(앞부분 줄임)\n' + out.slice(-MAX_IN)
-  return `${RULE}\n\n${out}`
+  return `${RULE}\n\n${GUIDE}\n다른 참가자에게 이어서 맡길 일이 있으면 글 끝에 「@이름 」으로 한 명만 부르세요. 할 일이 끝났으면 부르지 마세요.\n\n${out}`
 }
 
 const chains = new Map()   // 세션마다 한 번에 하나씩
@@ -118,6 +122,12 @@ async function seat(s) {
         else r = { text: '(이 Aside 대화를 Aside에서 찾지 못했습니다. 지워졌거나 보관된 것 같습니다)', sid: null, isError: false }
       }
       if (fresh && r.sid && r.sid !== sid) { saveRoom(s.room, r.sid); log('새 어사이드 대화 짝지음', s.room, r.sid) }
+      if (!r.isError && requests(r.text).length) {   // 로컬 수정: 프로젝트 파일 요청이면 사본에서 읽어 붙여 다시 묻는다
+        let cur = r.sid || sid, lastR = r, first = true
+        const text = await withFiles(natural(x), async (p) => { if (first) { first = false; return clean(r.text) } lastR = await mcp.exec(p, cur); if (lastR.sid) cur = lastR.sid; return clean(lastR.text) }, { limit: 40000 })
+        if (fresh && cur && cur !== sid) saveRoom(s.room, cur)
+        log('프로젝트 자료 전달', s.room); r = { ...lastR, note: r.note, text }
+      }
       return r
     })
     const t = await Promise.race([job.then((r) => ({ r }), (e) => ({ e })), sleep(REPLY_MS).then(() => null)])

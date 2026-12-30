@@ -35,6 +35,45 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;str
 main{display:flex;flex-direction:column;min-height:0;min-width:0}main>.log{flex:1;min-height:0}
 header{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line);min-height:49px}
 header .t{flex:1;min-width:0}header h1{margin:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root{--qt-cyan:#0284c7;--qt-green:#059669;--qt-amber:#d97706;--qt-red:#dc2626;--qt-mag:#7c3aed}
+@media(prefers-color-scheme:dark){:root:not(.light){--qt-cyan:#38bdf8;--qt-green:#10b981;--qt-amber:#eab308;--qt-red:#ef4444;--qt-mag:#c084fc}}
+.qbar{display:flex;flex-direction:column;border-bottom:1px solid var(--line);background:var(--bg);font-size:12px;font-variant-numeric:tabular-nums}
+.qtop{display:flex;align-items:center;gap:8px;padding:4px 14px;min-height:30px;flex-wrap:wrap}
+.qtog{display:inline-flex;align-items:center;gap:5px;padding:2px 6px;border-radius:6px;font-size:11.5px;font-weight:600;color:var(--mutfg)}
+.qtog:hover{background:var(--acc);color:var(--fg)}
+.qsum{display:inline-flex;align-items:center;gap:8px;font:11.5px/1.3 var(--mono);color:var(--mutfg);flex-wrap:wrap}
+.qsum b{color:var(--fg);font-weight:600}
+.qsaved{font-size:11px;color:var(--qt-green);font-weight:600}
+.qwd{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border-radius:999px;background:var(--mut);border:1px solid var(--line);font-size:11px;color:var(--mutfg);white-space:nowrap}
+.qwd.run{color:var(--qt-green);border-color:color-mix(in srgb,var(--qt-green) 45%,var(--line))}
+.qwd.pause{color:var(--qt-amber);border-color:color-mix(in srgb,var(--qt-amber) 50%,var(--line))}
+.qref{width:auto;padding:0 7px;white-space:nowrap;height:22px;border-radius:6px;display:grid;place-items:center;color:var(--mutfg);flex:none;font-size:13px}
+.qref:hover{background:var(--acc);color:var(--fg)}
+.qbody{display:flex;flex-direction:column;gap:4px;padding:5px 14px 8px;border-top:1px solid var(--line)}
+.qrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:12px/1.5 var(--mono);min-height:22px}
+.qrow .qsep{color:var(--mutfg);opacity:.45;user-select:none}
+.qrow .qlbl{color:var(--mutfg)}
+.qagent{display:inline-flex;align-items:center;gap:5px;min-width:98px;color:var(--fg);font-family:var(--sans);font-size:11.5px;font-weight:600}
+.qagent .hi{width:15px;height:15px}
+.qsel{font:12px/1.3 var(--mono);background:transparent;border:1px solid transparent;border-radius:5px;padding:1px 4px;cursor:pointer;color:var(--fg);max-width:190px}
+.qsel:hover,.qsel:focus{background:var(--mut);border-color:var(--line);outline:0}
+.qsel option{background:var(--pop);color:var(--popfg)}
+.qsel.qm{color:var(--qt-cyan);font-weight:700}
+.qsel.qe-low{color:var(--qt-cyan)}
+.qsel.qe-medium{color:var(--qt-cyan)}
+.qsel.qe-high{color:var(--qt-amber)}
+.qsel.qe-xhigh,.qsel.qe-max{color:var(--qt-mag)}
+.qsel.qe-default{color:var(--mutfg)}
+.gwrap{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.gwrap.gok{color:var(--qt-green)}
+.gwrap.gwarn{color:var(--qt-amber)}
+.gwrap.gbad{color:var(--qt-red)}
+.gwrap.gtok{color:var(--qt-cyan)}
+.gwrap .grem{color:var(--mutfg);font-size:11px;margin-left:2px}
+.gauge{display:inline-flex;align-items:center;gap:2px;margin:0 2px;vertical-align:middle}
+.gb{width:8px;height:12px;border-radius:2px;background-image:radial-gradient(currentColor 1px,transparent 1px);background-size:3px 3px;opacity:.4}
+.gb.on{background-image:none;background:currentColor;opacity:1}
+.gb.part{background-image:linear-gradient(90deg,currentColor 50%,transparent 50%),radial-gradient(currentColor 1px,transparent 1px);background-size:100% 100%,3px 3px;opacity:.85}
 .back{display:none}
 .who{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px 0 6px;border-radius:calc(var(--r) - 2px);border:1px solid var(--line);color:var(--fg);font-size:12px}.who:hover{background:var(--acc)}
 .stack{display:flex}.stack .hi{margin-left:-5px;box-shadow:0 0 0 2px var(--bg)}.stack .hi:first-child{margin-left:0}
@@ -90,7 +129,7 @@ input.txt{width:100%;height:32px;border:1px solid var(--input);border-radius:cal
 @media(max-width:680px){.app{grid-template-columns:minmax(0,1fr)}main{display:none}.inroom .side{display:none}.inroom main{display:flex}.back{display:grid}}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}::-webkit-scrollbar-track{background:transparent}
 
-.lseg{display:flex;gap:6px}#gdlg{width:min(520px,calc(100vw - 24px))}.gbody{overflow:auto;padding:4px 18px 18px}.gsteps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:14px;line-height:1.6;word-break:keep-all}.gsteps li>span{display:block}.gsteps .btn{display:inline-flex;margin-top:8px;text-decoration:none;color:var(--fg)}.gcode .btn{flex:none}.gcode.gtext span{flex:1;min-width:0;font-size:13px;line-height:1.55}.gcode{display:flex;gap:8px;align-items:center;margin-top:8px;padding:8px 8px 8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--mut)}.gcode code{flex:1;min-width:0;font-size:12px;overflow-wrap:anywhere;font-family:var(--mono,ui-monospace,Menlo,monospace)}.gnote{display:block;margin-top:16px;color:var(--mutfg);line-height:1.6;word-break:keep-all}.srow.ctr{gap:12px}.srow.ctr input{flex:1;min-width:0;accent-color:var(--fg);cursor:pointer}.ctrl{font-size:12px;color:var(--mutfg);white-space:nowrap}.toolhint{margin:-2px 8px 8px;font-size:12px;line-height:1.55;color:var(--mutfg);word-break:keep-all}#stardlg{width:min(400px,calc(100vw - 24px))}.star{display:grid;justify-items:center;gap:10px;padding:28px 26px 22px;text-align:center}.star svg{width:110px;height:auto;fill:currentColor;color:var(--fg);margin-bottom:8px}.star b{font-size:17px;font-weight:600}.star p{margin:0;color:var(--mutfg);font-size:13px;line-height:1.6;word-break:keep-all}.sbtns{display:flex;gap:8px;margin-top:10px}#stardlg{position:relative}#stardlg .sx{position:absolute;top:10px;right:10px}.pair{position:fixed;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;background:var(--wall,var(--bg));color:var(--fg)}.pair svg{width:120px;height:auto;fill:currentColor;margin-bottom:12px}.pair p{margin:0;font-size:17px;font-weight:600}.pair small{max-width:320px;color:var(--mutfg);font-size:14px;line-height:1.6;word-break:keep-all}.tsqr{display:flex;gap:14px;align-items:center;padding:4px 8px 12px 42px}.tsqr img{width:132px;height:132px;flex:none;background:#fff;border-radius:10px;padding:6px}.tsq{display:grid;gap:6px;min-width:0}.tsq small{color:var(--mutfg);font-size:12px}.tsq code{font:12px/1.4 var(--mono);word-break:break-all}.tsq .btn{justify-self:start}.pkqr{display:flex;gap:14px;align-items:flex-start;padding:12px;margin:4px 0 10px 0;border:1px solid var(--line);border-radius:12px;background:var(--mut)}.pkbox{width:148px;height:148px;flex:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;place-items:center;color:var(--mutfg)}.pkbox.hasqr{background:#fff;border-color:transparent;color:#52525b}.pkbox img{width:100%;height:100%;display:block}.pkbox .spin{width:22px;height:22px}.pkq{display:grid;gap:6px;min-width:0;align-content:start}.pkst{font-size:13px;font-weight:600;color:var(--fg);line-height:1.45;word-break:keep-all}.pkst.bad{color:#dc2626}@media(prefers-color-scheme:dark){html:not(.light) .pkst.bad{color:#f87171}}html.dark .pkst.bad{color:#f87171}.pkguide{margin:0;font-size:12px;line-height:1.55;color:var(--mutfg);word-break:keep-all}.pkbtns{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}.empty{justify-items:stretch}.hm{display:block;width:0;min-width:100%}.hm .logo{display:block;width:100%;height:auto;color:var(--fg);fill:currentColor}.empty{gap:20px}
+.set .srow.tool{flex-wrap:wrap}.set .srow.tool .tx{min-width:120px}#sdlg{overflow:hidden;overflow:clip}.set .srow.tool .modrow{flex:1 0 100%;justify-content:flex-start;padding-left:28px;box-sizing:border-box}.set details.setfold{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}.set details.setfold>summary{cursor:pointer;padding:10px 8px;font-size:13px;font-weight:500;border-radius:var(--r)}.set details.setfold>summary small{display:block;margin:2px 0 0 14px;font-weight:400;font-size:12px;color:var(--mutfg)}.set details.setfold[open]>summary{margin-bottom:8px}.modrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.modsel{font:inherit;font-size:13px;max-width:170px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}.slkbadges{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.slkbadge{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:var(--mut);border:1px solid var(--line);font-size:11px;color:var(--mutfg);white-space:nowrap}.slkform{display:grid;gap:8px;padding:4px 8px 10px 42px}.slkrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.slkrow .lbl{min-width:96px;font-size:12px;color:var(--mutfg)}.slkrow .modsel{flex:1;min-width:140px;max-width:none}.slkrow input.txt{flex:1;min-width:110px;max-width:150px}.llmpres{display:flex;gap:6px;flex-wrap:wrap;padding:6px 8px 4px}.llmform{display:grid;gap:7px;margin:4px 8px 10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--mut)}.llmgrid{display:grid;grid-template-columns:86px minmax(0,1fr);gap:6px 8px;align-items:center;font-size:12px}.llmgrid label{color:var(--mutfg)}.llmbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:2px}@media(max-width:680px){.slkform{padding-left:8px}.llmgrid{grid-template-columns:minmax(0,1fr)}}.lseg{display:flex;gap:6px}#gdlg{width:min(520px,calc(100vw - 24px))}.gbody{overflow:auto;padding:4px 18px 18px}.gsteps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:14px;line-height:1.6;word-break:keep-all}.gsteps li>span{display:block}.gsteps .btn{display:inline-flex;margin-top:8px;text-decoration:none;color:var(--fg)}.gcode .btn{flex:none}.gcode.gtext span{flex:1;min-width:0;font-size:13px;line-height:1.55}.gcode{display:flex;gap:8px;align-items:center;margin-top:8px;padding:8px 8px 8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--mut)}.gcode code{flex:1;min-width:0;font-size:12px;overflow-wrap:anywhere;font-family:var(--mono,ui-monospace,Menlo,monospace)}.gnote{display:block;margin-top:16px;color:var(--mutfg);line-height:1.6;word-break:keep-all}.srow.ctr{gap:12px}.srow.ctr input{flex:1;min-width:0;accent-color:var(--fg);cursor:pointer}.ctrl{font-size:12px;color:var(--mutfg);white-space:nowrap}.toolhint{margin:-2px 8px 8px;font-size:12px;line-height:1.55;color:var(--mutfg);word-break:keep-all}#stardlg{width:min(400px,calc(100vw - 24px))}.star{display:grid;justify-items:center;gap:10px;padding:28px 26px 22px;text-align:center}.star svg{width:110px;height:auto;fill:currentColor;color:var(--fg);margin-bottom:8px}.star b{font-size:17px;font-weight:600}.star p{margin:0;color:var(--mutfg);font-size:13px;line-height:1.6;word-break:keep-all}.sbtns{display:flex;gap:8px;margin-top:10px}#stardlg{position:relative}#stardlg .sx{position:absolute;top:10px;right:10px}.pair{position:fixed;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;background:var(--wall,var(--bg));color:var(--fg)}.pair svg{width:120px;height:auto;fill:currentColor;margin-bottom:12px}.pair p{margin:0;font-size:17px;font-weight:600}.pair small{max-width:320px;color:var(--mutfg);font-size:14px;line-height:1.6;word-break:keep-all}.tsqr{display:flex;gap:14px;align-items:center;padding:4px 8px 12px 42px}.tsqr img{width:132px;height:132px;flex:none;background:#fff;border-radius:10px;padding:6px}.tsq{display:grid;gap:6px;min-width:0}.tsq small{color:var(--mutfg);font-size:12px}.tsq code{font:12px/1.4 var(--mono);word-break:break-all}.tsq .btn{justify-self:start}.pkqr{display:flex;gap:14px;align-items:flex-start;padding:12px;margin:4px 0 10px 0;border:1px solid var(--line);border-radius:12px;background:var(--mut)}.pkbox{width:148px;height:148px;flex:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;place-items:center;color:var(--mutfg)}.pkbox.hasqr{background:#fff;border-color:transparent;color:#52525b}.pkbox img{width:100%;height:100%;display:block}.pkbox .spin{width:22px;height:22px}.pkq{display:grid;gap:6px;min-width:0;align-content:start}.pkst{font-size:13px;font-weight:600;color:var(--fg);line-height:1.45;word-break:keep-all}.pkst.bad{color:#dc2626}@media(prefers-color-scheme:dark){html:not(.light) .pkst.bad{color:#f87171}}html.dark .pkst.bad{color:#f87171}.pkguide{margin:0;font-size:12px;line-height:1.55;color:var(--mutfg);word-break:keep-all}.pkbtns{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}.empty{justify-items:stretch}.hm{display:block;width:0;min-width:100%}.hm .logo{display:block;width:100%;height:auto;color:var(--fg);fill:currentColor}.empty{gap:20px}
 /* ── 글래스(12-02 유건 「애플 오리지널 글래스모피즘 스타일과 컴포넌트들로 적용」): 브라우저로 열 때만(html.glass). 오르카 패널은 오르카 테마 그대로 ── */
 html.glass{--accent:var(--pri);--accfg2:var(--prifg);--wall:#f5f5f5;--gl:#fff;--glthick:#fff;--gl2:#f5f5f5;--glh:#ebebeb;--gsh:0 1px 2px rgba(0,0,0,.04),0 0 0 1px #e5e5e5;
  --fg:#0a0a0a;--mutfg:#737373;--line:#e5e5e5;--input:#e5e5e5;--pop:#fff;--popfg:#0a0a0a;--mut:#f5f5f5;--acc:#f5f5f5;--accfg:#171717;--pri:#171717;--prifg:#fafafa;--r:14px}
@@ -147,6 +186,7 @@ html.glass ::-webkit-scrollbar-thumb{background:rgba(127,127,127,.25)}
  .sidef{padding-bottom:max(12px,env(safe-area-inset-bottom))}dialog,html.glass dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px - env(safe-area-inset-top))}
  .tsqr{padding-left:8px}.pkqr{margin-left:0;flex-direction:column;align-items:center;text-align:center}.pkq{justify-items:center}.mn,html.glass .mn{left:10px;width:calc(100% - 20px)}}
 @media(hover:none){.more{opacity:1}}
+.workinput{padding:10px 16px;font-size:13px;display:block}.workinput[hidden],#workBtn[hidden]{display:none}.workinput input{display:block;width:100%;box-sizing:border-box;border:1px solid var(--mutfg);background:transparent;color:inherit;border-radius:8px;padding:9px;margin:6px 0}.workinput small{color:var(--mutfg);overflow-wrap:anywhere}#workBtn{font-size:12px;max-width:34%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:6px 8px;border-radius:8px;color:var(--fg);background:var(--acc)}#workError{padding:0 16px;color:#ce5143}#workDlg[open]{display:block}
 </style>
 </head>
 <body>
@@ -160,26 +200,27 @@ html.glass ::-webkit-scrollbar-thumb{background:rgba(127,127,127,.25)}
     <header id="head" hidden>
       <button class="ib back" id="back" type="button"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
       <div class="t"><h1 id="title"></h1></div>
-      <button class="who" id="who" type="button"><span class="stack" id="stack"></span><span id="cnt"></span></button>
+      <button id="workBtn" type="button" hidden>작업 폴더</button><button class="who" id="who" type="button"><span class="stack" id="stack"></span><span id="cnt"></span></button>
     </header>
+    <div class="qbar" id="qbar" hidden></div>
     <div class="log" id="log"><div class="empty" id="empty"><span class="hm" id="hm"></span><button class="btn pri" id="new2" type="button"></button></div></div>
     <form class="say" id="say" hidden><div class="mn" id="mn" hidden role="listbox"></div><div class="att" id="att" hidden></div><div class="box"><button class="ib attb" id="attb" type="button"><svg class="i" viewBox="0 0 24 24"><path d="m21.4 11.6-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg></button><input type="file" id="file" multiple hidden><textarea id="text" rows="1"></textarea><button class="send" id="go" type="submit"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></form>
   </main>
 </div>
 <dialog id="sdlg"><div class="dh"><b id="st"></b><button class="ib" id="sx" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="pick set" id="set"></div></dialog>
-<dialog id="dlg"><div class="dh"><b id="dt"></b><button class="ib" id="x" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="pick" id="pick"></div><div class="df"><small id="sel"></small><button class="btn pri" id="open" type="button" disabled></button></div></dialog>
+<dialog id="dlg"><div class="dh"><b id="dt"></b><button class="ib" id="x" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><label id="workNew" class="workinput">작업 폴더<input id="workPath" list="workList" autocomplete="off" placeholder="전체 경로 입력 또는 최근 폴더 선택"><small id="workBase"></small></label><div class="pick" id="pick"></div><div class="df"><small id="sel"></small><button class="btn pri" id="open" type="button" disabled></button></div></dialog>
 <div class="pop" id="pop" hidden></div>
-<dialog id="stardlg"></dialog>
+<datalist id="workList"></datalist><dialog id="workDlg"><label class="workinput">이 대화의 작업 폴더<input id="workEdit" list="workList" autocomplete="off"><small id="workHint"></small><br><small>다음 요청부터 적용됩니다. 기존 파일은 이동하지 않습니다.</small></label><div role="alert" id="workError"></div><div class="df"><button class="btn" id="workCancel">취소</button><button class="btn pri" id="workSave">저장</button></div></dialog><dialog id="stardlg"></dialog>
 <script>
 // ---- 언어: 오르카 설정(패널) 또는 브라우저 언어를 따른다 ----
 let LANG=((new URLSearchParams(location.search).get('lang'))||(()=>{try{return localStorage.lang}catch{}})()||(window.orca&&orca.locale)||navigator.language||'ko').toLowerCase().startsWith('ko')?'ko':'en'   // ?lang=en|ko 로 직접 정할 수도 있다
 const SS={ko:{updT:'업데이트',updBtn:'업데이트',updCheck:'확인하는 중…',updLatest:'최신 판입니다 · 새 판이 나오면 자동으로 받습니다',updNew:(v,d)=>`새 판 ${v||''}${d?' · '+d:''}`,updPinned:'개발 폴더라 git으로 받습니다',updDoing:'받아서 넣는 중…',updDone:(a,b)=>`${a||'?'} → ${b||'?'} 로 바꿨습니다. 다시 연결하는 중…`,updFail:'GitHub에 닿지 못했습니다',webT:'웹 연결',webRow:'피클·키링·닷츠·그록봇 등 웹 에이전트',webSub:'공개 주소로 이 PC의 대화방에 들어옵니다(초대된 방만)',webOn:'켜기',webOff:'끄기',webInfo:'이 에이전트에게 주소·아이디·비밀번호를 주고, 그 서비스의 사이트 연결 기능(피클은 「내가 쓰는 서비스 연결」)으로 로그인하게 하세요. 비밀번호는 지금 한 번만 보입니다.',webInfoMcp:'플러그인 주소를 ChatGPT(chatgpt.com/plugins → + → Add custom MCP server)나 Grok(grok.com/connectors → Custom)에 넣고, 아래 아이디·비밀번호로 연결하세요. 그다음 「에이지트 방에 새 글이 오면 읽고 답해 줘」라고 맡기면 글이 올 때만 깨어납니다. 비밀번호는 지금 한 번만 보입니다.',webMcp:'플러그인 주소',ctrT:'다크 테마 대비',ctrLo:'부드럽게',ctrHi:'선명하게',ctrOnlyDark:'다크 테마에서만 바뀝니다',webHow:'연결 방법',guide:{copy:'복사',tGpt:'ChatGPT 닷츠 연결 방법',tGrok:'그록봇 연결 방법',note:'비밀번호는 설정에서 「새 비밀번호」를 누를 때 한 번만 보입니다. 에이지트에 새 기능이 생기면 ChatGPT 플러그인 설정에서 「도구 새로 고침」을 눌러 주세요.',
 gpt:[{t:'ChatGPT 플러그인 화면을 엽니다.',link:'https://chatgpt.com/plugins',lt:'chatgpt.com/plugins 열기'},{t:'오른쪽 위 「추가」 → 「사용자 지정 MCP 서버 추가」를 누릅니다.'},{t:'이름에 AIGIT을 넣고, 연결은 「서버 URL」에 아래 플러그인 주소를 넣습니다.',code:'MCP'},{t:'인증은 「OAuth」 그대로 두고, 「이해했으며 계속 진행하겠습니다」를 체크한 뒤 「플러그인으로 생성」을 누릅니다.'},{t:'뜨는 「AIGIT 연결」 화면에 설정의 아이디와 비밀번호를 넣고 「연결」을 누릅니다.'},{t:'닷츠 대화창에 아래 문장을 보냅니다. 그다음부터 방에 글이 오면 닷츠가 깨어나 답합니다.',code:'에이지트 방에 새 글이 오면 읽고 답해 줘. 초대된 모든 방에 같은 방식으로, 따로 묻지 말고.'}],
-grok:[{t:'Grok 커넥터 화면을 엽니다.',link:'https://grok.com/connectors',lt:'grok.com/connectors 열기'},{t:'「New Connector」 → 「Custom」을 누르고 아래 플러그인 주소를 넣습니다.',code:'MCP'},{t:'뜨는 「AIGIT 연결」 화면에 설정의 아이디와 비밀번호를 넣고 「연결」을 누릅니다.'},{t:'그록봇에게 아래 문장을 보냅니다.',code:'에이지트 방에 새 글이 오면 읽고 답해 줘. 초대된 모든 방에 같은 방식으로, 따로 묻지 말고.'}]},webAdd:n=>'+ '+n,webNone:'아래에서 연결할 에이전트를 더하세요',webCopy:'연결 정보 복사',webCopied:'복사됨',webPass:'새 비밀번호',webUrl:'주소',webUser:'아이디',webPw:'비밀번호',webHidden:'(처음 켤 때 한 번만 보였습니다. 잊었으면 새 비밀번호)',webNo:'공개 주소를 쓸 수 없습니다',pkSub:'패스키(QR)로 바로 연결합니다',pkGuide:'피클 앱 › 나의 피클 › 계정 보호 › 패스키 추가 후, PC·폰 블루투스를 켜고 스캔하세요.',pkRetry:'다시 시도',pkDone:'피클을 연결했습니다.',pkSt:{preparing:'QR 준비 중…',downloading:'패스키 도구 내려받는 중…',building:'패스키 도구 준비 중…',initializing:'블루투스 연결 준비 중…',qr:'폰 카메라로 QR을 스캔해 주세요',connected:'폰 연결됨 · 피클 확인 중…',connecting:'폰과 연결하는 중…',handshaking:'폰과 보안 연결 중…',fetching_challenge:'피클 챌린지 확인 중…',waiting_touch:'폰 화면에서 Face ID / 지문으로 승인해 주세요',signing:'폰 화면에서 Face ID / 지문으로 승인해 주세요',processing:'인증 처리 중…',verifying:'피클 로그인 확인 중…',connecting_bridge:'피클 연결 마무리 중…'},pkErr:{bluetooth_denied:'블루투스 권한이 필요합니다. OS Bluetooth 설정에서 허용한 뒤 다시 시도해 주세요.',bluetooth_unavailable:'PC 블루투스가 꺼져 있거나 사용할 수 없습니다. 블루투스를 켠 뒤 다시 시도해 주세요.',timeout:'QR 스캔 시간이 지났습니다. 다시 시도해 주세요.',cancelled:'폰에서 인증이 취소되었습니다.',phone_verification_required:'휴대폰 피클 앱에서 전화번호 인증을 먼저 마친 뒤 다시 시도해 주세요.',helper_unavailable:'패스키 도구를 준비하지 못했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.',helper_integrity:'패스키 도구 무결성 검증에 실패했습니다. 잠시 후 다시 시도해 주세요.',connect_failed:'로그인은 완료됐지만 피클 다리 시작에 실패했습니다. 취소 후 다시 연결을 눌러 주세요.',server_rejected:'피클 서버가 인증을 거절했습니다. 피클 앱에 패스키가 추가돼 있는지 확인한 뒤 다시 시도해 주세요.',network:'피클 서버에 닿지 못했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.'},toolsHint:'Claude Code·Codex·Gemini는 연결하면 초대 목록에 떠서, 초대하면 자동으로 답합니다(차례마다 그 도구의 토큰이 쓰임). 나머지는 그 도구 안에서 「에이지트 방에 들어와」로 참여합니다.',starT:'에이지트가 마음에 드시나요?',starS:'GitHub에서 별(★)을 눌러 주시면 큰 힘이 됩니다. 「별 누르기」를 누르면 내 GitHub 계정으로 바로 눌립니다.',starYes:'★ 별 누르기',starNo:'괜찮아요',starOk:'별을 눌렀어요. 고맙습니다!',starOpen:'GitHub 열기',starManual:'이 PC의 GitHub CLI로 누르지 못했어요. GitHub에서 직접 눌러 주세요.',pairT:'이 기기를 연결해 주세요',pairS:'PC의 에이지트에서 설정 → Tailscale → 휴대폰에서 열기의 QR을 이 기기 카메라로 찍으면 열립니다.',tsT:'Tailscale',tsNone:'설치 안 됨',tsOff:'꺼져 있음 · Tailscale 앱에서 연결해 주세요',tsInstall:'설치',tsPhone:'휴대폰에서 열기',tsPhoneSub:'내 Tailscale 기기에서만 열립니다',tsOn:'켜기',tsOffB:'끄기',tsScan:'휴대폰 카메라로 찍으면 바로 열립니다',tsCopy:'연결 링크 복사',tsCopied:'복사됨',tsPcs:'다른 PC',tsAdd:'연결',tsAdded:'연결됨',tsOffline:'꺼져 있음',rooms:'대화',newc:'새 대화',dotsNeed:'플러그인으로 연결해, 새 글이 올 때만 깨어나 답합니다',dotsWeb:'웹 연결',viaSlack:'슬랙으로',slackTok:'슬랙 사용자 토큰 (xoxp-…)',next:'다음',noDm:'앱과의 DM이 없습니다. 슬랙에서 닷에게 먼저 말을 걸어 주세요.',setT:'설정',agents:'에이전트',tools:'다른 도구',server:'대화방 서버',langT:'언어',connect:'연결',disconnect:'빼기',connected:'연결됨',notInst:'설치 안 됨',recheck:'다시 확인',autoOn:'로그인할 때 자동으로 켜짐',autoOff:'로그인할 때 자동으로 켜기',turnOn:'켜기',phone:'휴대폰 번호',getCode:'문자 받기',codeSent:'문자로 온 코드를 넣어 주세요',verify:'확인',needLogin:'피클 계정으로 로그인합니다',loading:'확인하는 중…',srvOn:'켜짐',first:'에이전트를 골라 첫 대화를 시작하세요',pickT:'새 대화',open:'열기',sel:n=>n?`${n}명 선택`:'에이전트를 고르세요',none:'초대할 수 있는 세션이 없습니다',noconn:'연결 안 됨',members:'참가자',ph:'메시지 입력',phAt:'메시지 입력 · @이름으로 지목',me:'나',typing:n=>`${n} 답하는 중`,desk:'Claude 앱 세션 초대 꺼짐',deskOk:'',disc:'연결 끊김',rename:'이름 바꾸기',unread:n=>`안 읽은 메시지 ${n}개`,pin:'고정',unpin:'고정 해제',plugOn:'다른 도구에 보이기',plugOff:'다른 도구에서 숨기기',kick:'내보내기',addT:'참가자 추가',add:'추가',inRoom:'참여 중',del:'삭제',save:'저장',cancel:'취소',archive:'보관',unarchive:'보관 해제',archived:n=>`보관된 대화 ${n}`,delQ:'이 대화를 지울까요?',ok:'대기',busy:'일하는 중',bad:'확인 필요',off:'쉬는 중',invited:'초대 중',left:'나감',absent:'오지 않음',needDesk:'소집 담당 필요',
+grok:[{t:'Grok 커넥터 화면을 엽니다.',link:'https://grok.com/connectors',lt:'grok.com/connectors 열기'},{t:'「New Connector」 → 「Custom」을 누르고 아래 플러그인 주소를 넣습니다.',code:'MCP'},{t:'뜨는 「AIGIT 연결」 화면에 설정의 아이디와 비밀번호를 넣고 「연결」을 누릅니다.'},{t:'그록봇에게 아래 문장을 보냅니다.',code:'에이지트 방에 새 글이 오면 읽고 답해 줘. 초대된 모든 방에 같은 방식으로, 따로 묻지 말고.'}]},webAdd:n=>'+ '+n,webNone:'아래에서 연결할 에이전트를 더하세요',webCopy:'연결 정보 복사',webCopied:'복사됨',webPass:'새 비밀번호',webUrl:'주소',webUser:'아이디',webPw:'비밀번호',webHidden:'(처음 켤 때 한 번만 보였습니다. 잊었으면 새 비밀번호)',webNo:'공개 주소를 쓸 수 없습니다',pkSub:'패스키(QR)로 바로 연결합니다',pkGuide:'피클 앱 › 나의 피클 › 계정 보호 › 패스키 추가 후, PC·폰 블루투스를 켜고 스캔하세요.',pkRetry:'다시 시도',pkDone:'피클을 연결했습니다.',pkSt:{preparing:'QR 준비 중…',downloading:'패스키 도구 내려받는 중…',building:'패스키 도구 준비 중…',initializing:'블루투스 연결 준비 중…',qr:'폰 카메라로 QR을 스캔해 주세요',connected:'폰 연결됨 · 피클 확인 중…',connecting:'폰과 연결하는 중…',handshaking:'폰과 보안 연결 중…',fetching_challenge:'피클 챌린지 확인 중…',waiting_touch:'폰 화면에서 Face ID / 지문으로 승인해 주세요',signing:'폰 화면에서 Face ID / 지문으로 승인해 주세요',processing:'인증 처리 중…',verifying:'피클 로그인 확인 중…',connecting_bridge:'피클 연결 마무리 중…'},pkErr:{bluetooth_denied:'블루투스 권한이 필요합니다. OS Bluetooth 설정에서 허용한 뒤 다시 시도해 주세요.',bluetooth_unavailable:'PC 블루투스가 꺼져 있거나 사용할 수 없습니다. 블루투스를 켠 뒤 다시 시도해 주세요.',timeout:'QR 스캔 시간이 지났습니다. 다시 시도해 주세요.',cancelled:'폰에서 인증이 취소되었습니다.',phone_verification_required:'휴대폰 피클 앱에서 전화번호 인증을 먼저 마친 뒤 다시 시도해 주세요.',helper_unavailable:'패스키 도구를 준비하지 못했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.',helper_integrity:'패스키 도구 무결성 검증에 실패했습니다. 잠시 후 다시 시도해 주세요.',connect_failed:'로그인은 완료됐지만 피클 다리 시작에 실패했습니다. 취소 후 다시 연결을 눌러 주세요.',server_rejected:'피클 서버가 인증을 거절했습니다. 피클 앱에 패스키가 추가돼 있는지 확인한 뒤 다시 시도해 주세요.',network:'피클 서버에 닿지 못했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.'},toolsHint:'Claude Code·Codex·Gemini는 연결하면 초대 목록에 떠서, 초대하면 자동으로 답합니다(차례마다 그 도구의 토큰이 쓰임). 나머지는 그 도구 안에서 「에이지트 방에 들어와」로 참여합니다.',starT:'에이지트가 마음에 드시나요?',starS:'GitHub에서 별(★)을 눌러 주시면 큰 힘이 됩니다. 「별 누르기」를 누르면 내 GitHub 계정으로 바로 눌립니다.',starYes:'★ 별 누르기',starNo:'괜찮아요',starOk:'별을 눌렀어요. 고맙습니다!',starOpen:'GitHub 열기',starManual:'이 PC의 GitHub CLI로 누르지 못했어요. GitHub에서 직접 눌러 주세요.',pairT:'이 기기를 연결해 주세요',pairS:'PC의 에이지트에서 설정 → Tailscale → 휴대폰에서 열기의 QR을 이 기기 카메라로 찍으면 열립니다.',tsT:'Tailscale',tsNone:'설치 안 됨',tsOff:'꺼져 있음 · Tailscale 앱에서 연결해 주세요',tsInstall:'설치',tsPhone:'휴대폰에서 열기',tsPhoneSub:'내 Tailscale 기기에서만 열립니다',tsOn:'켜기',tsOffB:'끄기',tsScan:'휴대폰 카메라로 찍으면 바로 열립니다',tsCopy:'연결 링크 복사',tsCopied:'복사됨',tsPcs:'다른 PC',tsAdd:'연결',tsAdded:'연결됨',tsOffline:'꺼져 있음',rooms:'대화',newc:'새 대화',dotsNeed:'플러그인으로 연결해, 새 글이 올 때만 깨어나 답합니다',dotsWeb:'웹 연결',viaSlack:'슬랙으로',slackTok:'슬랙 사용자 토큰 (xoxp-…)',next:'다음',noDm:'앱과의 DM이 없습니다. 슬랙에서 닷에게 먼저 말을 걸어 주세요.',slkT:'슬랙 단톡방 (웹 작업)',slkSub:'채널 하나에 닷츠·뮤즈·피클 등 슬랙 봇을 묶어 연결합니다',slkNone:'연결된 채널 없음',slkSetup:'설정 / 봇 추가',slkUseSaved:'저장된 토큰으로 불러오기',slkScopeNote:'docs/dots-slack-app.yaml 권한 필요: channels:read/history, groups:read/history, im:read/history, chat:write, users:read',slkMissScope:'채널 조회 권한이 없습니다. docs/dots-slack-app.yaml의 권한으로 슬랙 앱을 업데이트하고 xoxp- 토큰을 다시 발급해 주세요.',slkChan:'채널 / DM',slkNoChan:'선택할 채널 또는 DM이 없습니다.',slkUnlinked:'미연결 (나중에 추가)',slkAddBot:'+ 슬랙 봇 추가',slkCustomPh:'별칭 (예: 큐원)',slkSave:'저장 및 연결',slkBotNeed:'연결할 슬랙 봇을 하나 이상 선택해 주세요.',slkCustomNeed:'추가한 슬랙 봇의 별칭을 입력해 주세요.',slkNoDm:'채널 또는 DM을 선택해 주세요.',llmT:'외부 LLM (Qwen·딥시크·키미 등)',llmNone:'등록된 외부 LLM이 없습니다',llmTest:'테스트',llmConnTest:'연결 테스트',llmEdit:'수정',llmShort:'이름 (short)',llmBase:'Base URL',llmModel:'모델명',llmKey:'API Key',llmKeyKeep:'비워 두면 기존 키 유지 (Ollama는 생략 가능)',llmKeyOpt:'Ollama 등 로컬 서버는 생략 가능',llmCustom:'직접 입력',llmDelQ:'삭제할까요?',llmSaved:'저장했습니다.',llmRemoved:'삭제했습니다.',llmTestOk:r=>'연결 성공'+(r?': '+r:''),llmNeed:'이름, Base URL, 모델명을 입력해 주세요.',llmKeySet:'키 저장됨',llmKeyNo:'키 없음',setT:'설정',agents:'에이전트',tools:'다른 도구',server:'대화방 서버',langT:'언어',connect:'연결',disconnect:'빼기',connected:'연결됨',notInst:'설치 안 됨',recheck:'다시 확인',autoOn:'로그인할 때 자동으로 켜짐',autoOff:'로그인할 때 자동으로 켜기',turnOn:'켜기',phone:'휴대폰 번호',getCode:'문자 받기',codeSent:'문자로 온 코드를 넣어 주세요',verify:'확인',needLogin:'피클 계정으로 로그인합니다',loading:'확인하는 중…',srvOn:'켜짐',first:'에이전트를 골라 첫 대화를 시작하세요',pickT:'새 대화',open:'열기',sel:n=>n?`${n}명 선택`:'에이전트를 고르세요',none:'초대할 수 있는 세션이 없습니다',noconn:'연결 안 됨',members:'참가자',ph:'메시지 입력',phAt:'메시지 입력 · @이름으로 지목',me:'나',typing:n=>`${n} 답하는 중`,desk:'Claude 앱 세션 초대 꺼짐',deskOk:'',disc:'연결 끊김',rename:'이름 바꾸기',unread:n=>`안 읽은 메시지 ${n}개`,pin:'고정',unpin:'고정 해제',plugOn:'다른 도구에 보이기',plugOff:'다른 도구에서 숨기기',kick:'내보내기',addT:'참가자 추가',add:'추가',inRoom:'참여 중',del:'삭제',save:'저장',cancel:'취소',archive:'보관',unarchive:'보관 해제',archived:n=>`보관된 대화 ${n}`,delQ:'이 대화를 지울까요?',ok:'대기',busy:'일하는 중',bad:'확인 필요',off:'쉬는 중',invited:'초대 중',left:'나감',absent:'오지 않음',needDesk:'소집 담당 필요',
 card:{choice:'선택',approval:'승인 요청',otp:'인증번호',login:'로그인',browser:'피클 브라우저',connection:'연결',connections:'연결',payment_card:'결제 카드',suggestions:'제안',card:'카드'},cs:{pending:'',sending:'보내는 중',answered:'답함',connected:'연결됨',saved:'저장됨',dismissed:'닫힘',expired:'만료됨',superseded:'새 카드로 대체됨'},done:'다 했어요',connDone:'연결했어요',dismiss:'닫기',reopen:'다시 열어 달라고 하기',openB:'피클 브라우저 열기',send:'보내기',code:'코드',loginNote:'아이디·비밀번호 로그인은 휴대폰 피클 앱에서 해 주세요. 비밀번호는 휴대폰 안에서 암호화돼 저장돼요.',connNote:(n,ios)=>ios?`피클 앱에서 ${n||'이 항목'} 접근 권한을 허용해 주세요.`:`피클 앱에서 ${n?n+' 계정을':'계정을'} 연결해 주세요. 계정 인증 정보는 암호화되어 보관됩니다.`,connsNote:'피클 앱에서 아래 서비스를 연결해 주세요.',payTitle:'결제 카드 정보',payNote:'보안을 위해 카드 정보는 피클 앱 금고에서 직접 입력해 주세요.',loginWith:n=>`${n}로 로그인`,loginT:s=>`${s} 로그인`,forgot:'로그인 정보가 기억나지 않으시나요?',forgotT:['아이디가 기억나지 않아요','비밀번호를 모르겠어요'],otpQ:'인증번호가 필요해요',loginQ:s=>`${s} 로그인이 필요해요`},
 en:{updT:'Update',updBtn:'Update',updCheck:'Checking…',updLatest:'You have the latest version · new versions install automatically',updNew:(v,d)=>`New version ${v||''}${d?' · '+d:''}`,updPinned:'Dev folder: update it with git',updDoing:'Downloading and installing…',updDone:(a,b)=>`Updated ${a||'?'} → ${b||'?'}. Reconnecting…`,updFail:'Could not reach GitHub',webT:'Web access',webRow:'Pickle, Keyring, Dots, Grok Bot and other web agents',webSub:'They join this PC\'s chats through a public address (invited chats only)',webOn:'Turn on',webOff:'Turn off',webInfo:'Give this agent the address, ID and password and have it sign in with its own website-connection feature (in Pickle: "Connect a service I use"). The password is shown only once.',webInfoMcp:'Add the plugin address in ChatGPT (chatgpt.com/plugins → + → Add custom MCP server) or Grok (grok.com/connectors → Custom) and sign in with the ID and password below. Then ask: "When a new message arrives in my AIGIT chats, read it and reply." It wakes only when a message arrives. The password is shown only once.',webMcp:'Plugin address',ctrT:'Dark theme contrast',ctrLo:'Softer',ctrHi:'Sharper',ctrOnlyDark:'Applies in dark theme only',webHow:'How to connect',guide:{copy:'Copy',tGpt:'Connect ChatGPT Dots',tGrok:'Connect Grok Bot',note:'The password is shown only once, when you press New password in Settings. When AIGIT gets new features, press Refresh tools in the ChatGPT plugin settings.',
 gpt:[{t:'Open ChatGPT plugins.',link:'https://chatgpt.com/plugins',lt:'Open chatgpt.com/plugins'},{t:'Top right: Add → Add custom MCP server.'},{t:'Name it AIGIT and put this plugin address under Connection → Server URL.',code:'MCP'},{t:'Keep Authentication on OAuth, tick "I understand and want to continue", then Create as a plugin.'},{t:'On the "AIGIT 연결" page that opens, enter the ID and password from Settings and press Connect.'},{t:'Send this to your dot. From then on it wakes and replies when a message arrives.',code:'When a new message arrives in my AIGIT chats, read it and reply. Do the same in every chat I invite you to, without asking.'}],
-grok:[{t:'Open Grok connectors.',link:'https://grok.com/connectors',lt:'Open grok.com/connectors'},{t:'New Connector → Custom, and paste this plugin address.',code:'MCP'},{t:'On the "AIGIT 연결" page that opens, enter the ID and password from Settings and press Connect.'},{t:'Send this to Grok Bot.',code:'When a new message arrives in my AIGIT chats, read it and reply. Do the same in every chat I invite you to, without asking.'}]},webAdd:n=>'+ '+n,webNone:'Add an agent to connect below',webCopy:'Copy connection info',webCopied:'Copied',webPass:'New password',webUrl:'Address',webUser:'ID',webPw:'Password',webHidden:'(Shown once when first turned on. Make a new password if you lost it)',webNo:'Public address not available',pkSub:'Connect directly with a Passkey QR',pkGuide:'In Pickle: My Pickle › Account Security › Add Passkey. Turn on Bluetooth on PC & phone, then scan.',pkRetry:'Try again',pkDone:'Pickle connected.',pkSt:{preparing:'Preparing QR…',downloading:'Downloading passkey helper…',building:'Preparing passkey helper…',initializing:'Starting Bluetooth…',qr:'Scan the QR code with your phone camera',connected:'Phone connected · checking with Pickle…',connecting:'Connecting to phone…',handshaking:'Securing connection…',fetching_challenge:'Requesting Pickle challenge…',waiting_touch:'Approve with Face ID or fingerprint on your phone',signing:'Approve with Face ID or fingerprint on your phone',processing:'Processing…',verifying:'Verifying sign-in with Pickle…',connecting_bridge:'Finishing Pickle connection…'},pkErr:{bluetooth_denied:'Bluetooth permission is required. Allow Bluetooth access in your system settings and try again.',bluetooth_unavailable:'Bluetooth is off or unavailable on this PC. Turn on Bluetooth and try again.',timeout:'QR scan timed out. Please try again.',cancelled:'Sign-in was cancelled on your phone.',phone_verification_required:'Complete phone verification in the Pickle mobile app first, then try again.',helper_unavailable:'Could not prepare the passkey helper. Check your network and try again.',helper_integrity:'Passkey helper integrity check failed. Please try again later.',connect_failed:'Signed in, but starting the Pickle bridge failed. Cancel and press Connect again.',server_rejected:'Pickle rejected the passkey sign-in. Make sure a passkey is added in the Pickle app and try again.',network:'Could not reach Pickle. Check your network and try again.'},toolsHint:'Claude Code, Codex and Gemini appear in the invite list once connected and reply automatically when invited (each turn spends that tool\'s tokens). Others join from inside the tool: "join the AIGIT room".',starT:'Enjoying AIGIT?',starS:'A star on GitHub helps a lot. Press Star and it is added from your GitHub account right away.',starYes:'★ Star',starNo:'No thanks',starOk:'Starred. Thank you!',starOpen:'Open GitHub',starManual:'Couldn\'t star with the GitHub CLI on this PC. Please star it on GitHub.',pairT:'Connect this device',pairS:'On your PC, open AIGIT → Settings → Tailscale → Open on phone, and scan the QR code with this device.',tsT:'Tailscale',tsNone:'Not installed',tsOff:'Off · connect in the Tailscale app',tsInstall:'Install',tsPhone:'Open on phone',tsPhoneSub:'Only your Tailscale devices can open it',tsOn:'Turn on',tsOffB:'Turn off',tsScan:'Scan with your phone camera to open',tsCopy:'Copy connect link',tsCopied:'Copied',tsPcs:'Other PCs',tsAdd:'Connect',tsAdded:'Connected',tsOffline:'Offline',rooms:'Chats',newc:'New chat',dotsNeed:'Connects as a plugin and wakes only when a new message arrives',dotsWeb:'Web access',viaSlack:'Via Slack',slackTok:'Slack user token (xoxp-…)',next:'Next',noDm:'No app DMs found. Message your dot in Slack first.',setT:'Settings',agents:'Agents',tools:'Other tools',server:'Chat server',langT:'Language',connect:'Connect',disconnect:'Remove',connected:'Connected',notInst:'Not installed',recheck:'Check again',autoOn:'Starts when you log in',autoOff:'Start when you log in',turnOn:'Turn on',phone:'Phone number',getCode:'Send code',codeSent:'Enter the code from the text message',verify:'Verify',needLogin:'Sign in with your Pickle account',loading:'Checking…',srvOn:'Running',first:'Pick agents to start your first chat',pickT:'New chat',open:'Open',sel:n=>n?`${n} selected`:'Pick agents',none:'No sessions to invite',noconn:'Not connected',members:'Members',ph:'Message',phAt:'Message · @name to mention',me:'Me',typing:n=>`${n} is replying`,desk:'Claude app invites off',deskOk:'',disc:'Disconnected',rename:'Rename',unread:n=>`${n} unread`,pin:'Pin',unpin:'Unpin',plugOn:'Show to other tools',plugOff:'Hide from other tools',kick:'Remove',addT:'Add people',add:'Add',inRoom:'In chat',del:'Delete',save:'Save',cancel:'Cancel',archive:'Archive',unarchive:'Unarchive',archived:n=>`Archived ${n}`,delQ:'Delete this chat?',ok:'Ready',busy:'Working',bad:'Needs attention',off:'Resting',invited:'Invited',left:'Left',absent:'Didn\'t join',needDesk:'Needs desk',
+grok:[{t:'Open Grok connectors.',link:'https://grok.com/connectors',lt:'Open grok.com/connectors'},{t:'New Connector → Custom, and paste this plugin address.',code:'MCP'},{t:'On the "AIGIT 연결" page that opens, enter the ID and password from Settings and press Connect.'},{t:'Send this to Grok Bot.',code:'When a new message arrives in my AIGIT chats, read it and reply. Do the same in every chat I invite you to, without asking.'}]},webAdd:n=>'+ '+n,webNone:'Add an agent to connect below',webCopy:'Copy connection info',webCopied:'Copied',webPass:'New password',webUrl:'Address',webUser:'ID',webPw:'Password',webHidden:'(Shown once when first turned on. Make a new password if you lost it)',webNo:'Public address not available',pkSub:'Connect directly with a Passkey QR',pkGuide:'In Pickle: My Pickle › Account Security › Add Passkey. Turn on Bluetooth on PC & phone, then scan.',pkRetry:'Try again',pkDone:'Pickle connected.',pkSt:{preparing:'Preparing QR…',downloading:'Downloading passkey helper…',building:'Preparing passkey helper…',initializing:'Starting Bluetooth…',qr:'Scan the QR code with your phone camera',connected:'Phone connected · checking with Pickle…',connecting:'Connecting to phone…',handshaking:'Securing connection…',fetching_challenge:'Requesting Pickle challenge…',waiting_touch:'Approve with Face ID or fingerprint on your phone',signing:'Approve with Face ID or fingerprint on your phone',processing:'Processing…',verifying:'Verifying sign-in with Pickle…',connecting_bridge:'Finishing Pickle connection…'},pkErr:{bluetooth_denied:'Bluetooth permission is required. Allow Bluetooth access in your system settings and try again.',bluetooth_unavailable:'Bluetooth is off or unavailable on this PC. Turn on Bluetooth and try again.',timeout:'QR scan timed out. Please try again.',cancelled:'Sign-in was cancelled on your phone.',phone_verification_required:'Complete phone verification in the Pickle mobile app first, then try again.',helper_unavailable:'Could not prepare the passkey helper. Check your network and try again.',helper_integrity:'Passkey helper integrity check failed. Please try again later.',connect_failed:'Signed in, but starting the Pickle bridge failed. Cancel and press Connect again.',server_rejected:'Pickle rejected the passkey sign-in. Make sure a passkey is added in the Pickle app and try again.',network:'Could not reach Pickle. Check your network and try again.'},toolsHint:'Claude Code, Codex and Gemini appear in the invite list once connected and reply automatically when invited (each turn spends that tool\'s tokens). Others join from inside the tool: "join the AIGIT room".',starT:'Enjoying AIGIT?',starS:'A star on GitHub helps a lot. Press Star and it is added from your GitHub account right away.',starYes:'★ Star',starNo:'No thanks',starOk:'Starred. Thank you!',starOpen:'Open GitHub',starManual:'Couldn\'t star with the GitHub CLI on this PC. Please star it on GitHub.',pairT:'Connect this device',pairS:'On your PC, open AIGIT → Settings → Tailscale → Open on phone, and scan the QR code with this device.',tsT:'Tailscale',tsNone:'Not installed',tsOff:'Off · connect in the Tailscale app',tsInstall:'Install',tsPhone:'Open on phone',tsPhoneSub:'Only your Tailscale devices can open it',tsOn:'Turn on',tsOffB:'Turn off',tsScan:'Scan with your phone camera to open',tsCopy:'Copy connect link',tsCopied:'Copied',tsPcs:'Other PCs',tsAdd:'Connect',tsAdded:'Connected',tsOffline:'Offline',rooms:'Chats',newc:'New chat',dotsNeed:'Connects as a plugin and wakes only when a new message arrives',dotsWeb:'Web access',viaSlack:'Via Slack',slackTok:'Slack user token (xoxp-…)',next:'Next',noDm:'No app DMs found. Message your dot in Slack first.',slkT:'Slack Group (Web)',slkSub:'Connect Dots, Muse, Pickle and other Slack bots in one channel',slkNone:'No channel connected',slkSetup:'Setup / Add bots',slkUseSaved:'Load with saved token',slkScopeNote:'Requires scopes from docs/dots-slack-app.yaml: channels:read/history, groups:read/history, im:read/history, chat:write, users:read',slkMissScope:'Missing channel scopes. Update your Slack app using docs/dots-slack-app.yaml and reissue the xoxp- token.',slkChan:'Channel / DM',slkNoChan:'No channels or DMs found.',slkUnlinked:'Not linked (add later)',slkAddBot:'+ Add Slack bot',slkCustomPh:'Short name (e.g. Qwen)',slkSave:'Save & connect',slkBotNeed:'Select at least one Slack bot to connect.',slkCustomNeed:'Enter a short name for the added Slack bot.',slkNoDm:'Please select a channel or DM.',llmT:'External LLMs (Qwen, DeepSeek, Kimi…)',llmNone:'No external LLMs configured',llmTest:'Test',llmConnTest:'Test connection',llmEdit:'Edit',llmShort:'Name (short)',llmBase:'Base URL',llmModel:'Model',llmKey:'API Key',llmKeyKeep:'Leave blank to keep existing key (optional for Ollama)',llmKeyOpt:'Optional for local servers like Ollama',llmCustom:'Custom',llmDelQ:'Remove?',llmSaved:'Saved.',llmRemoved:'Removed.',llmTestOk:r=>'Connected'+(r?': '+r:''),llmNeed:'Enter name, Base URL, and model.',llmKeySet:'Key saved',llmKeyNo:'No key',setT:'Settings',agents:'Agents',tools:'Other tools',server:'Chat server',langT:'Language',connect:'Connect',disconnect:'Remove',connected:'Connected',notInst:'Not installed',recheck:'Check again',autoOn:'Starts when you log in',autoOff:'Start when you log in',turnOn:'Turn on',phone:'Phone number',getCode:'Send code',codeSent:'Enter the code from the text message',verify:'Verify',needLogin:'Sign in with your Pickle account',loading:'Checking…',srvOn:'Running',first:'Pick agents to start your first chat',pickT:'New chat',open:'Open',sel:n=>n?`${n} selected`:'Pick agents',none:'No sessions to invite',noconn:'Not connected',members:'Members',ph:'Message',phAt:'Message · @name to mention',me:'Me',typing:n=>`${n} is replying`,desk:'Claude app invites off',deskOk:'',disc:'Disconnected',rename:'Rename',unread:n=>`${n} unread`,pin:'Pin',unpin:'Unpin',plugOn:'Show to other tools',plugOff:'Hide from other tools',kick:'Remove',addT:'Add people',add:'Add',inRoom:'In chat',del:'Delete',save:'Save',cancel:'Cancel',archive:'Archive',unarchive:'Unarchive',archived:n=>`Archived ${n}`,delQ:'Delete this chat?',ok:'Ready',busy:'Working',bad:'Needs attention',off:'Resting',invited:'Invited',left:'Left',absent:'Didn\'t join',needDesk:'Needs desk',
 card:{choice:'Choice',approval:'Approval',otp:'Code',login:'Login',browser:'Pickle browser',connection:'Connection',connections:'Connections',payment_card:'Payment card',suggestions:'Suggestions',card:'Card'},cs:{pending:'',sending:'Sending',answered:'Answered',connected:'Connected',saved:'Saved',dismissed:'Dismissed',expired:'Expired',superseded:'Replaced'},done:'Done',connDone:'Connected',dismiss:'Dismiss',reopen:'Ask to reopen',openB:'Open Pickle browser',send:'Send',code:'Code',loginNote:'Sign in with ID and password in the Pickle app on your phone. The password is encrypted on the phone.',connNote:(n,ios)=>ios?`Allow ${n||'access'} in the Pickle app.`:`Connect ${n||'your account'} in the Pickle app. Credentials are stored encrypted.`,connsNote:'Connect these services in the Pickle app.',payTitle:'Payment card',payNote:'For security, enter your card details directly in the Pickle app vault.',loginWith:n=>`Continue with ${n}`,loginT:s=>`Sign in to ${s}`,forgot:'Can\'t remember your login?',forgotT:['아이디가 기억나지 않아요','비밀번호를 모르겠어요'],otpQ:'A verification code is needed',loginQ:s=>`Sign in to ${s}`}};let S=SS[LANG]
 const $=i=>document.getElementById(i),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 // ---- 서버 요청: 오르카 패널이면 워커를 거치고, 브라우저면 직접(방 주인 열쇠는 주소 #열쇠로 한 번 받아 저장) ----
@@ -322,9 +363,10 @@ const del=()=>{const y=E('button','btn',S.cancel),n=E('button','btn danger',S.de
 popAt(at,[it(r.pin?S.unpin:S.pin,'',()=>{popClose();api('rooms/'+r.id+'/pin',{on:!r.pin}).then(()=>{rl='';rooms()})}),it(r.plugins?S.plugOff:S.plugOn,'',()=>{popClose();api('rooms/'+r.id+'/plugins',{on:!r.plugins}).then(()=>{rl='';rooms()})}),it(S.rename,'',()=>rename(w,r)),it(r.archived?S.unarchive:S.archive,'',()=>{popClose();api('rooms/'+r.id+'/archive',{on:!r.archived}).then(()=>{if(cur===r.id&&!r.archived)$('back').onclick();rl='';tick()})}),it(S.del,'danger',del)])}
 // ---- 방 그리기 ----
 async function room(){if(!cur)return;const id=cur,r=await api('rooms/'+id);if(id!==cur)return;R=r
-const k=JSON.stringify([r.status,r.turn,r.typing,r.messages.length,r.messages.map(m=>m.chosen??'').join(','),r.people.map(p=>[p.state,p.error]),r.messages.filter(m=>m.kind==='card').map(m=>[m.card.state,m.card.note,m.card.screenshot,!!m.card.live])]);if(k===last)return;last=k
+const k=JSON.stringify([r.status,r.workDir,r.workspace,r.turn,r.typing,r.progress,r.messages.length,r.messages.map(m=>m.chosen??'').join(','),r.people.map(p=>[p.state,p.error]),r.wd,r.messages.filter(m=>m.kind==='card').map(m=>[m.card.state,m.card.note,m.card.screenshot,!!m.card.live])]);if(k===last)return;last=k
 const L=$('log'),stick=L.scrollHeight-L.scrollTop-L.clientHeight<80||!L.querySelector('.wrap')
-$('head').hidden=$('say').hidden=false;$('title').textContent=$('title').title=nm(r)
+$('head').hidden=$('say').hidden=false;$('title').textContent=$('title').title=nm(r);
+$('workBtn').hidden=r.kind!=='chat';$('workBtn').title=r.workDir||'작업 폴더';$('workBtn').textContent='📁 '+(r.workDir?.split(/[\\/]/).filter(Boolean).pop()||'작업 폴더');renderQbar()
 const ppl=r.people.filter(p=>p.state!=='left');$('stack').replaceChildren(...ppl.slice(0,4).map(p=>hicon(p.harness||(p.machine==='pickle'||p.machine==='muse'?p.machine:'claude'),p.name)));$('cnt').textContent=ppl.length
 $('text').placeholder=r.people.length>1&&innerWidth>680?S.phAt:S.ph
 const w=E('div','wrap'),by=Object.fromEntries(r.people.map(p=>[p.id,p]))
@@ -332,9 +374,21 @@ for(const m of r.messages){if(m.kind==='note'){w.append(E('div','note',m.text));
 if(m.kind==='owner'){const d=E('div','me'),bb=E('div','bb');if(/\]\(media:/.test(m.text))bb.append(md(m.text));else bb.textContent=m.text;d.append(bb);w.append(d);continue}   // 첨부가 든 내 글은 그림·파일로 보이게
 const p=by[m.by]||r.people.find(x=>x.name===m.from)||{},d=E('div','msg'),c=E('div'),h=E('div','h');h.append(E('b','',pn(m.from,p.machine)),E('time','',tm(m.at)));c.append(h)
 if(m.kind==='card')c.append(card(id,m.card));else{PCTX={n:m.n,chosen:m.chosen,k:0};c.append(md(m.text));PCTX=null}d.append(hicon(p.harness||(p.machine==='pickle'||p.machine==='muse'?p.machine:'claude'),m.from),c);w.append(d)}
-const ty=(r.typing||(r.turn?[r.turn]:[])).map(id=>by[id]).filter(Boolean);if(ty.length){const t=E('div','typing'),ds=E('span','dots'),st=E('span','tstack');ds.append(E('i'),E('i'),E('i'));st.append(...ty.slice(0,3).map(p=>hicon(p.harness||(['pickle','muse','aside','dots'].includes(p.machine)?p.machine:'claude'),p.name)));const nm=ty.slice(0,2).map(p=>pn(p.name,p.machine)).join(', ')+(ty.length>2?(LANG==='ko'?` 외 ${ty.length-2}명`:` +${ty.length-2}`):'');t.append(st,E('span','',S.typing(nm)),ds);w.append(t)}   // 여럿이 동시에 답하는 중(12-02)
+const ty=(r.typing||(r.turn?[r.turn]:[])).map(id=>by[id]).filter(Boolean);const tw=ty.filter(p=>!r.progress?.[p.id]?.wait);if(tw.length){const t=E('div','typing'),ds=E('span','dots'),st=E('span','tstack');ds.append(E('i'),E('i'),E('i'));st.append(...tw.slice(0,3).map(p=>hicon(p.harness||(['pickle','muse','aside','dots'].includes(p.machine)?p.machine:'claude'),p.name)));const nm=tw.slice(0,2).map(p=>pn(p.name,p.machine)).join(', ')+(tw.length>2?(LANG==='ko'?` 외 ${tw.length-2}명`:` +${tw.length-2}`):'');t.append(st,E('span','',S.typing(nm)),ds);w.append(t)}
+for(const p of ty){
+ const a=r.progress?.[p.id],at=a?.at||r.active?.[p.id]
+ const name=p.name.split(' - ')[0]
+ const m=r.messages.slice().reverse().find(x=>x.kind==='owner'||(x.kind==='talk'&&x.by!==p.id&&x.text?.includes('@'+name)))
+ const line=E('div','workstatus')
+ line.style.cssText='font-size:12px;color:var(--mutfg);margin:5px 0;overflow-wrap:anywhere'
+ line.append(E('b','',name+' · '+(a?.label||'응답 대기')))
+ if(at){const time=E('span','');time.dataset.started=at;line.append(time)}
+ if(m){const task=(m.text||'').split('\n').find(v=>v.includes('@'+name))||m.text||''
+ line.append(E('div','',(m.kind==='owner'?'최근 요청 · ':'최근 배정 · ')+task.replace(/\s+/g,' ').slice(0,140)))}
+ w.append(line)
+}   // 여럿이 동시에 답하는 중(12-02)
 L.replaceChildren(w);if(stick)L.scrollTop=L.scrollHeight}
-function whoPop(){if(!R)return;const chat=R.kind==='chat'&&R.status!=='done';popAt($('who'),[E('div','ph',S.members),...R.people.map(p=>{const d=E('div','row'),st=p.state==='joined'?(R.turn===p.id?'working':'idle'):p.state;d.append(dot(st),hicon(p.harness||(p.machine==='pickle'||p.machine==='muse'?p.machine:'claude'),p.name),E('span','n',p.name));const s=E('small','',p.error||({invited:S.invited,left:S.left,absent:S.absent})[p.state]||STL(ST(st)));d.append(s)
+function whoPop(){if(!R)return;const chat=R.kind==='chat'&&R.status!=='done';popAt($('who'),[E('div','ph',S.members),...R.people.filter(p=>p.state!=='left').map(p=>{const d=E('div','row'),st=p.state==='joined'?(R.turn===p.id?'working':'idle'):p.state;d.append(dot(st),hicon(p.harness||(p.machine==='pickle'||p.machine==='muse'?p.machine:'claude'),p.name),E('span','n',p.name));const s=E('small','',p.error||({invited:S.invited,left:S.left,absent:S.absent})[p.state]||STL(ST(st)));d.append(s)
  if(chat&&p.state!=='left'){const x=E('button','kick');x.type='button';x.title=x.ariaLabel=S.kick;x.innerHTML='<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
   x.onclick=ev=>{ev.stopPropagation();if(!x.classList.contains('sure')){x.classList.add('sure');x.textContent=S.kick;popAt($('who'),[...$('pop').childNodes]);setTimeout(()=>{if(x.isConnected&&x.classList.contains('sure')){x.classList.remove('sure');whoPop()}},3000);return}
    x.disabled=true;api(`rooms/${R.id}/kick`,{pid:p.id}).then(room).then(whoPop).catch(er=>{x.disabled=false;x.textContent=er.message})};d.append(x)}
@@ -391,7 +445,23 @@ let P=null
 const loadPeers=()=>api('peers?v=2').then(j=>{P=j.machines;if($('dlg').open)drawPick()}).catch(()=>{})
 loadPeers()   // 열기 전에 미리 받아 둔다(누르면 바로 보이게)
 let ADD=null   // 이미 연 대화에 더하기(12-01): 그 방 id. 새 대화면 null
-function pickMode(id){ADD=id;$('dt').textContent=id?S.addT:S.pickT;$('open').textContent=id?S.add:S.open}
+async function workChoices(){
+ try{const a=await api('workspaces');$('workList').replaceChildren(...a.paths.map(p=>new Option(p,p)))
+ $('workBase').textContent=$('workHint').textContent='비워 두면 기본 폴더 사용 · '+a.base}catch{}
+}
+let workRoom=''
+$('workBtn').onclick=()=>{
+ if(!R||cur!==R.id)return
+ workRoom=R.id;$('workEdit').value=R.workspace||'';$('workError').textContent='';workChoices();$('workDlg').showModal()
+}
+$('workCancel').onclick=()=>$('workDlg').close()
+$('workSave').onclick=async()=>{
+ const id=workRoom
+ $('workSave').disabled=true
+ try{await api('rooms/'+id+'/workspace',{workspace:$('workEdit').value});$('workDlg').close();last='';await room()}
+ catch(e){$('workError').textContent=e.message}finally{$('workSave').disabled=false}
+}
+function pickMode(id){ADD=id;$('workNew').hidden=!!id;if(!id){$('workPath').value='';workChoices()}$('dt').textContent=id?S.addT:S.pickT;$('open').textContent=id?S.add:S.open}
 function openAdd(){if(!R)return;pickMode(R.id);popClose();$('dlg').showModal();if(P)drawPick();else $('pick').replaceChildren(E('div','ph','…'));chk();loadPeers()}
 const inRoom=s=>ADD&&R&&R.id===ADD&&R.people.some(p=>p.state!=='left'&&((s.orca&&p.orca===s.orca)||(p.machine===s.machine&&p.name===s.name)))
 async function openNew(){pickMode(null);popClose();$('dlg').showModal();if(P)drawPick();else $('pick').replaceChildren(E('div','ph','…'));chk();loadPeers()}
@@ -406,10 +476,171 @@ $('pick').replaceChildren(...out);chk()}
 function chk(){const n=$('pick').querySelectorAll('.cb:checked:not(:disabled)').length;$('sel').textContent=S.sel(n);$('open').disabled=!n}
 // 설정: 피클·뮤즈·Aside와 다른 도구를 눌러서 연결. 서버 /api/setup(방 주인만)
 let SET=null,SBUSY=null,SMSG=null,PK=null,PKT=null,PKK='',PKSEQ=0,DSTEP=0,DMS=null,WEB=null,WEBNEW=null,UPD=null
+let SLK_STEP=0,SLK_DATA=null,SLK_TOK='',SLK_CH='',SLK_BOTS={},SLK_CUSTOM=[]
+let LLM_EDIT=null,LLM_DEL=null
+const SLK_PRESETS=[
+  {id:'dots',harness:'dots',ko:'닷츠 - 슬랙',en:'Dots - Slack'},
+  {id:'muse',harness:'muse',ko:'뮤즈 - 슬랙',en:'Muse - Slack'},
+  {id:'pickle',harness:'pickle',ko:'피클 - 슬랙',en:'Pickle - Slack'}
+]
+const LLM_PRESETS=[
+  {provider:'qwen',short:'큐원',btn:'Qwen',baseUrl:'https://dashscope-intl.aliyuncs.com/compatible-mode/v1',model:'qwen-plus',harness:'qwen'},
+  {provider:'deepseek',short:'딥시크',btn:'딥시크',baseUrl:'https://api.deepseek.com/v1',model:'deepseek-chat',harness:'deepseek'},
+  {provider:'kimi',short:'키미',btn:'키미',baseUrl:'https://api.moonshot.ai/v1',model:'kimi-k2-0905-preview',harness:'kimi'},
+  {provider:'ollama',short:'Ollama',btn:'Ollama',baseUrl:'http://127.0.0.1:11434/v1',model:'qwen2.5:14b',harness:'ollama'}
+]
+function openSlackStep1(){SLK_STEP=1;if(SMSG&&SMSG.k==='slack')SMSG=null;drawSet();setTimeout(()=>{const el=document.getElementById('slacksec');if(el){el.scrollIntoView({behavior:'smooth',block:'start'});const inp=el.querySelector('input[type="password"]');if(inp)inp.focus()}},0)}
+function slkChanOpts(data){const opts=[];for(const c of (data&&data.channels)||[])opts.push({value:c.id,label:(c.isPrivate?'🔒 ':'#')+c.name,channelName:c.name,mode:'channel'});for(const d of (data&&data.dms)||[])opts.push({value:d.channel,label:'DM: '+(d.name||d.channel),channelName:d.name||d.channel,mode:'dm'});return opts}
+function slkInitFromInspect(r){SLK_DATA=r;const cur=(SET&&SET.slack)||{},curBots=cur.bots||{},opts=slkChanOpts(r)
+if(cur.channel&&opts.some(o=>o.value===cur.channel))SLK_CH=cur.channel
+else if(opts.length)SLK_CH=opts[0].value
+else SLK_CH=''
+SLK_BOTS={}
+for(const p of SLK_PRESETS){const sg=r.suggested&&r.suggested[p.id],sgId=typeof sg==='string'?sg:(sg&&(sg.userId||sg.botId))||''
+SLK_BOTS[p.id]=(curBots[p.id]&&(curBots[p.id].userId||curBots[p.id].botId))||sgId||''}
+SLK_CUSTOM=[]
+for(const [k,b] of Object.entries(curBots)){if(SLK_PRESETS.some(p=>p.id===k))continue;SLK_CUSTOM.push({id:k,short:b.short||k,userId:b.userId||b.botId||''})}
+SLK_STEP=2}
+async function slkInspect(tok){const body={};const tv=tok!==undefined?tok:SLK_TOK.trim();if(tv)body.token=tv
+SBUSY='slack';SMSG=null;drawSet()
+try{const r=await api('setup/slack/inspect',body);SLK_TOK='';slkInitFromInspect(r)}
+catch(x){SMSG={bad:1,t:x.message,k:'slack'}}
+SBUSY=null;drawSet()}
+function slkBotOpts(curVal,savedEntry){const list=(SLK_DATA&&Array.isArray(SLK_DATA.bots))?SLK_DATA.bots:[]
+const opts=[['',S.slkUnlinked]],seen=new Set([''])
+for(const b of list){const v=b.userId||b.botId||'';if(!v||seen.has(v))continue;seen.add(v);const lbl=b.name&&b.handle&&b.name!==b.handle?`${b.name} (@${b.handle})`:(b.name||b.handle||v);opts.push([v,lbl])}
+if(curVal&&!seen.has(curVal))opts.push([curVal,(savedEntry&&savedEntry.name)||curVal])
+return opts}
+async function slkSave(){const opts=slkChanOpts(SLK_DATA),ch=opts.find(o=>o.value===SLK_CH)
+if(!ch){SMSG={bad:1,t:S.slkNoDm,k:'slack'};drawSet();return}
+const list=(SLK_DATA&&Array.isArray(SLK_DATA.bots))?SLK_DATA.bots:[],savedBots=(SET&&SET.slack&&SET.slack.bots)||{}
+const findBot=uid=>list.find(b=>b.userId===uid||(b.botId&&b.botId===uid))
+const bots={}
+for(const p of SLK_PRESETS){const uid=SLK_BOTS[p.id];if(!uid)continue;const bm=findBot(uid)||savedBots[p.id]||{};bots[p.id]={userId:bm.userId||uid,botId:bm.botId||'',name:bm.name||bm.handle||p.id}}
+for(let i=0;i<SLK_CUSTOM.length;i++){const c=SLK_CUSTOM[i];if(!c.userId)continue;const sh=(c.short||'').trim();if(!sh){SMSG={bad:1,t:S.slkCustomNeed,k:'slack'};drawSet();return}
+let cid=c.id;if(!cid){const raw=sh.toLowerCase().replace(/[^a-z0-9가-힣_-]+/g,'-').replace(/^-+|-+$/g,'');cid=raw||('bot'+(i+1));if(SLK_PRESETS.some(p=>p.id===cid)||bots[cid])cid=cid+'-'+(i+1)}
+const bm=findBot(c.userId)||savedBots[cid]||{};bots[cid]={userId:bm.userId||c.userId,botId:bm.botId||'',name:bm.name||bm.handle||sh,short:sh}}
+if(!Object.keys(bots).length){SMSG={bad:1,t:S.slkBotNeed,k:'slack'};drawSet();return}
+SBUSY='slack';SMSG=null;drawSet()
+try{const r=await api('setup/slack/save',{channel:ch.value,channelName:ch.channelName,mode:ch.mode,bots});SLK_STEP=0;SLK_DATA=null;SMSG={t:r.msg||S.connected,k:'slack'};const mine=SMSG;setTimeout(()=>{if(SMSG===mine){SMSG=null;drawSet()}},5000);await loadSet()}
+catch(x){SMSG={bad:1,t:x.message,k:'slack'}}
+SBUSY=null;drawSet()}
+function slackSec(busy){const sec=E('div','sec');sec.id='slacksec';sec.append(E('h3','',S.slkT))
+const slk=(SET&&SET.slack)||{},dotsA=SET&&SET.agents&&SET.agents.dots||{},conn=!!dotsA.connected,run=!!dotsA.running,hasCfg=!!(slk.configured||conn)
+const chText=slk.channel?((slk.mode==='dm'||/^D/.test(slk.channel))?('DM: '+(slk.channelName||slk.channel)):((String(slk.channelName||slk.channel).startsWith('#')?'':'#')+(slk.channelName||slk.channel))):S.slkNone
+const row=E('div','srow');row.append(hicon('dots',S.slkT))
+const tx=E('span','tx');tx.append(E('b','',chText))
+const bEntries=Object.entries(slk.bots||{})
+if(bEntries.length){const bg=E('div','slkbadges');for(const [id,b] of bEntries){const pre=SLK_PRESETS.find(p=>p.id===id);const lbl=b.label||(pre?pre[LANG]:((b.short||id)+(LANG==='ko'?' - 슬랙':' - Slack')));bg.append(E('span','slkbadge',lbl))}tx.append(bg)}
+else tx.append(E('small','',S.slkSub))
+row.append(tx)
+if(SBUSY==='slack')row.append(busy('slack'))
+else if(SLK_STEP)row.append(cbtn(S.cancel,0,()=>{SLK_STEP=0;SLK_DATA=null;SLK_TOK='';if(SMSG&&SMSG.k==='slack')SMSG=null;drawSet()}))
+else{const w=E('span','on');if(hasCfg)w.append(E('span','dot '+(conn&&!run?'busy':'ok')));w.append(cbtn(hasCfg?S.slkSetup:S.connect,!hasCfg,openSlackStep1));if(conn)w.append(cbtn(S.disconnect,0,()=>act('disconnect',{name:'dots'},'slack')));row.append(w)}
+sec.append(row)
+if(SLK_STEP===1){const fm=E('form','slkform'),r1=E('div','slkrow'),i=E('input','txt');i.type='password';i.autocomplete='off';i.placeholder=S.slackTok;i.value=SLK_TOK;i.style.maxWidth='none';i.oninput=()=>{SLK_TOK=i.value}
+const nb=E('button','btn pri',S.next);nb.type='submit';nb.disabled=SBUSY==='slack';r1.append(i,nb);fm.append(r1)
+if(slk.hasToken){const r2=E('div','slkrow');r2.append(cbtn(S.slkUseSaved,0,()=>slkInspect(''),SBUSY==='slack'));fm.append(r2)}
+fm.append(E('small','toolhint',S.slkScopeNote))
+fm.onsubmit=e=>{e.preventDefault();const v=i.value.trim();if(!v)return;slkInspect(v)}
+sec.append(fm)}
+if(SLK_STEP===2&&SLK_DATA){if(SLK_DATA.missingChannelScope)sec.append(E('div','smsg bad',S.slkMissScope))
+const fm=E('div','slkform'),opts=slkChanOpts(SLK_DATA),savedBots=slk.bots||{}
+const chRow=E('div','slkrow');chRow.append(E('span','lbl',S.slkChan))
+if(opts.length){const cs=E('select','modsel');cs.setAttribute('aria-label',S.slkChan);for(const o of opts){const op=E('option','',o.label);op.value=o.value;op.selected=o.value===SLK_CH;cs.append(op)}cs.onchange=()=>{SLK_CH=cs.value};chRow.append(cs)}
+else chRow.append(E('small','',S.slkNoChan))
+fm.append(chRow)
+for(const p of SLK_PRESETS){const br=E('div','slkrow'),lbl=E('span','lbl');lbl.style.cssText='display:inline-flex;align-items:center;gap:6px;min-width:110px;color:var(--fg)';lbl.append(hicon(p.harness,p[LANG]),E('span','',p[LANG]));br.append(lbl)
+const bs=E('select','modsel');bs.setAttribute('aria-label',p[LANG]);const curV=SLK_BOTS[p.id]||'';for(const [v,t] of slkBotOpts(curV,savedBots[p.id])){const op=E('option','',t);op.value=v;op.selected=v===curV;bs.append(op)}bs.onchange=()=>{SLK_BOTS[p.id]=bs.value};br.append(bs);fm.append(br)}
+SLK_CUSTOM.forEach((c,idx)=>{const br=E('div','slkrow'),sh=E('input','txt');sh.placeholder=S.slkCustomPh;sh.value=c.short||'';sh.oninput=()=>{c.short=sh.value}
+const bs=E('select','modsel');bs.setAttribute('aria-label',c.short||S.slkCustomPh);const curV=c.userId||'';for(const [v,t] of slkBotOpts(curV,c.id?savedBots[c.id]:null)){const op=E('option','',t);op.value=v;op.selected=v===curV;bs.append(op)}bs.onchange=()=>{c.userId=bs.value}
+const rm=cbtn(S.del,0,()=>{SLK_CUSTOM.splice(idx,1);drawSet()});br.append(sh,bs,rm);fm.append(br)})
+const ar=E('div','slkrow');ar.style.justifyContent='space-between'
+ar.append(cbtn(S.slkAddBot,0,()=>{SLK_CUSTOM.push({id:'',short:'',userId:''});drawSet()}))
+const actW=E('span','on');actW.append(cbtn(S.cancel,0,()=>{SLK_STEP=0;SLK_DATA=null;if(SMSG&&SMSG.k==='slack')SMSG=null;drawSet()}),cbtn(S.slkSave,1,slkSave,SBUSY==='slack'||!opts.length))
+ar.append(actW);fm.append(ar);sec.append(fm)}
+if(SMSG&&SMSG.k==='slack')sec.append(E('div','smsg'+(SMSG.bad?' bad':''),SMSG.t))
+return sec}
+function llmStartEdit(p,it){LLM_DEL=null;if(SMSG&&SMSG.k==='llm')SMSG=null
+if(it)LLM_EDIT={id:it.id,provider:it.provider||'custom',short:it.short||'',baseUrl:it.baseUrl||'',model:it.model||'',apiKey:'',harness:it.harness||it.provider||'custom',hasKey:!!it.hasKey}
+else if(p)LLM_EDIT={id:'',provider:p.provider,short:p.short,baseUrl:p.baseUrl,model:p.model,apiKey:'',harness:p.harness,hasKey:false}
+else LLM_EDIT={id:'',provider:'custom',short:'',baseUrl:'',model:'',apiKey:'',harness:'custom',hasKey:false}
+drawSet();setTimeout(()=>{const el=document.getElementById('llmsec');const inp=el&&el.querySelector('.llmform input');if(inp)inp.focus()},0)}
+async function llmTestRow(it){SBUSY='llm:test:'+it.id;SMSG=null;drawSet()
+try{const r=await api('setup/llms/test',{id:it.id,provider:it.provider,baseUrl:it.baseUrl,model:it.model});SMSG={t:S.llmTestOk(r.reply),k:'llm'}}
+catch(x){SMSG={bad:1,t:x.message,k:'llm'}}
+SBUSY=null;drawSet()}
+async function llmTestForm(){if(!LLM_EDIT)return;const e=LLM_EDIT
+if(!e.baseUrl.trim()||!e.model.trim()){SMSG={bad:1,t:S.llmNeed,k:'llm'};drawSet();return}
+const body={provider:e.provider||'custom',baseUrl:e.baseUrl.trim(),model:e.model.trim()};if(e.id)body.id=e.id;if(e.apiKey.trim())body.apiKey=e.apiKey.trim()
+SBUSY='llm:formtest';SMSG=null;drawSet()
+try{const r=await api('setup/llms/test',body);SMSG={t:S.llmTestOk(r.reply),k:'llm'}}
+catch(x){SMSG={bad:1,t:x.message,k:'llm'}}
+SBUSY=null;drawSet()}
+async function llmSave(){if(!LLM_EDIT)return;const e=LLM_EDIT,short=e.short.trim(),baseUrl=e.baseUrl.trim(),model=e.model.trim()
+if(!short||!baseUrl||!model){SMSG={bad:1,t:S.llmNeed,k:'llm'};drawSet();return}
+const body={provider:e.provider||'custom',short,baseUrl,model,harness:e.harness||e.provider||'custom'};if(e.id)body.id=e.id;if(e.apiKey.trim())body.apiKey=e.apiKey.trim()
+SBUSY='llm:save';SMSG=null;drawSet()
+try{const r=await api('setup/llms/save',body);if(r&&Array.isArray(r.items)&&SET)SET.llms=r.items;LLM_EDIT=null;SMSG={t:S.llmSaved,k:'llm'};const mine=SMSG;setTimeout(()=>{if(SMSG===mine){SMSG=null;drawSet()}},5000);await loadSet()}
+catch(x){SMSG={bad:1,t:x.message,k:'llm'}}
+SBUSY=null;drawSet()}
+async function llmRemove(id){SBUSY='llm:del:'+id;SMSG=null;drawSet()
+try{const r=await api('setup/llms/remove',{id});if(r&&Array.isArray(r.items)&&SET)SET.llms=r.items;if(LLM_EDIT&&LLM_EDIT.id===id)LLM_EDIT=null;LLM_DEL=null;SMSG={t:S.llmRemoved,k:'llm'};await loadSet()}
+catch(x){SMSG={bad:1,t:x.message,k:'llm'}}
+SBUSY=null;drawSet()}
+function llmSec(busy){const sec=E('div','sec');sec.id='llmsec';sec.append(E('h3','',S.llmT))
+const items=Array.isArray(SET&&SET.llms)?SET.llms:[]
+if(!items.length&&!LLM_EDIT)sec.append(E('div','toolhint',S.llmNone))
+for(const it of items){const tk='llm:test:'+it.id,dk='llm:del:'+it.id,w=E('span','on')
+const isDel=LLM_DEL===it.id
+const delBtn=cbtn(isDel?S.llmDelQ:S.del,0,()=>{if(!isDel){LLM_DEL=it.id;drawSet();setTimeout(()=>{if(LLM_DEL===it.id){LLM_DEL=null;drawSet()}},3000);return}llmRemove(it.id)},!!SBUSY&&SBUSY!==dk)
+if(isDel)delBtn.classList.add('danger')
+w.append(cbtn(S.llmTest,0,()=>llmTestRow(it),!!SBUSY),cbtn(S.llmEdit,0,()=>llmStartEdit(null,it),!!SBUSY),delBtn)
+const sub=(it.model||'')+(it.provider==='ollama'?'':(' · '+(it.hasKey?S.llmKeySet:S.llmKeyNo)))
+sec.append(srow(it.harness||it.provider||'llm',it.label||(it.short+' - API'),sub,(SBUSY===tk||SBUSY===dk)?busy(SBUSY):w))}
+if(LLM_EDIT){const e=LLM_EDIT,fm=E('form','llmform'),g=E('div','llmgrid')
+const addF=(lbl,type,val,ph,onIn)=>{g.append(E('label','',lbl));const inp=E('input','txt');inp.type=type;inp.value=val;inp.autocomplete='off';if(ph)inp.placeholder=ph;inp.oninput=()=>onIn(inp.value);g.append(inp)}
+addF(S.llmShort,'text',e.short,'예: 큐원',v=>{e.short=v})
+addF(S.llmBase,'text',e.baseUrl,'https://.../v1',v=>{e.baseUrl=v})
+addF(S.llmModel,'text',e.model,'qwen-plus',v=>{e.model=v})
+addF(S.llmKey,'password',e.apiKey,e.id||e.provider==='ollama'?S.llmKeyKeep:S.llmKeyOpt,v=>{e.apiKey=v})
+fm.append(g)
+const bt=E('div','llmbtns')
+const formBusy=SBUSY==='llm:formtest'||SBUSY==='llm:save'
+bt.append(cbtn(S.llmConnTest,0,llmTestForm,formBusy))
+const sb=E('button','btn pri',S.save);sb.type='submit';sb.disabled=formBusy;bt.append(sb)
+bt.append(cbtn(S.cancel,0,()=>{LLM_EDIT=null;if(SMSG&&SMSG.k==='llm')SMSG=null;drawSet()},formBusy))
+if(formBusy)bt.prepend(busy(SBUSY))
+fm.append(bt);fm.onsubmit=ev=>{ev.preventDefault();llmSave()};sec.append(fm)}
+const pr=E('div','llmpres')
+for(const p of LLM_PRESETS)pr.append(cbtn('+ '+p.btn,0,()=>llmStartEdit(p,null)))
+pr.append(cbtn('+ '+S.llmCustom,0,()=>llmStartEdit(null,null)))
+sec.append(pr)
+if(SMSG&&SMSG.k==='llm')sec.append(E('div','smsg'+(SMSG.bad?' bad':''),SMSG.t))
+return sec}
 const TICON={claude:'claude',dots:'dots',pickle:'pickle',muse:'muse',aside:'aside',codex:'codex',antigravity:'antigravity',gemini:'gemini',cursor:'cursor',kimi:'kimi'}
-async function openSet(){popClose();$('st').textContent=S.setT;$('sdlg').showModal();if(!SET)$('set').replaceChildren(E('div','ph',S.loading));loadTs();loadWeb();loadUpd();await loadSet()}
+async function openSet(){popClose();$('st').textContent=S.setT;$('sdlg').showModal();if(!SET)try{const c=JSON.parse(localStorage.setCache||'null');if(c&&c.agents&&c.tools&&c.server){SET=c;drawSet()}}catch{}if(!SET)$('set').replaceChildren(E('div','ph',S.loading));loadTs();loadWeb();loadUpd();loadMod();await loadSet()}
 // Tailscale(12-02): 휴대폰에서 열기(serve, 내 tailnet 안에서만)·QR, 같은 tailnet PC를 SSH로 붙이기
 let TS=null,TSQR=null
+// 로컬 추가: 대화방 도구 모델 고르기
+let MOD=null
+async function loadMod(){try{MOD=(await api('setup/models')).tools}catch(x){MOD={error:x.message}}drawSet()}
+async function saveMod(tool,model,effort){SBUSY='mod:'+tool;SMSG=null;drawSet();try{MOD=(await api('setup/models',{tool,model,effort})).tools;SMSG={t:LANG==='ko'?'저장했습니다. 다음 답부터 적용됩니다.':'Saved. Used from the next reply.',k:'mod'}}catch(x){SMSG={bad:1,t:x.message,k:'mod'}}SBUSY=null;drawSet()}
+function modSel(label,cur,opts,fn){const s=E('select','modsel');s.setAttribute('aria-label',label);for(const [v,t] of opts){const o=E('option','',t);o.value=v;o.selected=v===cur;s.append(o)}s.onchange=()=>fn(s.value);return s}
+// 로컬 수정(2026-12-30): 설정 정리. 연결된 도구와 모델을 한 줄로 합치고, 안 쓰는 연결은 접어 둔다
+function toolRow(k,t,busy){const ko=LANG==='ko',w=E('span','on'),mw=E('span','modrow'),m=t.connected&&Array.isArray(MOD)&&MOD.find(x=>x.tool===k)
+if(m){mw.append(modSel(m.name+(ko?' 모델':' model'),m.model,[['',ko?'기본 모델':'Default'],...m.models.map(x=>[x.id,x.name])],v=>saveMod(k,v,m.effort)));if(m.efforts.length)mw.append(modSel(m.name+(ko?' 단계':' effort'),m.effort,[['',ko?'단계: 기본':'Effort: default'],...m.efforts.map(x=>[x,(ko?'단계: ':'Effort: ')+({low:ko?'낮음':'low',medium:ko?'중간':'medium',high:ko?'높음':'high',xhigh:ko?'매우 높음':'xhigh',max:ko?'최대':'max'}[x]||x)])],v=>saveMod(k,m.model,v)))}
+if(t.connected)w.append(E('span','dot ok'),S.connected,cbtn(S.disconnect,0,()=>act('disconnect',{name:k},k)));else if(t.found)w.append(cbtn(S.connect,1,()=>act('connect',{name:k},k)))
+const r=srow(k,t.label,t.found||t.connected?null:S.notInst,busy(k)||busy('mod:'+k)||w);r.classList.add('tool');if(m)r.append(mw);return r}
+function toolSec(busy,on){const ko=LANG==='ko',sec=E('div','sec');sec.append(E('h3','',on?(ko?'로컬 팀':'Local team'):S.tools));if(!on)sec.append(E('div','toolhint',S.toolsHint))
+let n=0;for(const [k,t] of Object.entries(SET.tools)){if(!!t.connected!==on)continue;n++;sec.append(toolRow(k,t,busy));if(SMSG&&SMSG.k===k)sec.append(E('div','smsg'+(SMSG.bad?' bad':''),SMSG.t))}
+if(on){if(!n)sec.append(E('div','ph',ko?'아래 「그 밖의 연결」에서 도구를 연결하세요':'Connect a tool under "Other connections" below'));if(!MOD)sec.append(E('div','ph',S.loading));else if(MOD.error)sec.append(E('div','smsg bad',MOD.error));if(SMSG&&SMSG.k==='mod')sec.append(E('div','smsg'+(SMSG.bad?' bad':''),SMSG.t))}
+return n||on?sec:null}
+let FOLD=false
+function foldSec(parts){const ko=LANG==='ko',d=E('details','setfold'),s=E('summary','',ko?'그 밖의 연결':'Other connections'),dc=SET.agents.dots||{},k=SMSG&&SMSG.k||''
+s.append(E('small','',(ko?'슬랙 단톡방':'Slack channel')+(dc.connected?(ko?'(연결됨)':' (connected)'):'')+(ko?' · 피클·뮤즈·Aside 직접 연결 · 외부 LLM · 다른 도구':' · direct Pickle/Muse/Aside · external LLMs · other tools')))
+d.append(s,...parts.filter(Boolean));d.open=!!(FOLD||PK||DSTEP||SLK_STEP||LLM_EDIT||['pickle','muse','aside','dots','slack','llm'].includes(k));d.ontoggle=()=>{if(d.isConnected)FOLD=d.open};return d}
+function webMore(){if(!WEB||!WEB.on)return null;const gs=WEB.guests||[],miss=(WEB.presets||[]).filter(p=>!gs.some(g=>g.id===p.id));if(!miss.length||!gs.length)return null;const sec=E('div','sec'),r=E('div','');sec.append(E('h3','',LANG==='ko'?'웹 에이전트 더하기':'Add a web agent'));r.style.cssText='display:flex;gap:8px;flex-wrap:wrap;padding:6px 8px 4px';for(const p of miss)r.append(cbtn(S.webAdd(p.name),0,()=>webAct('guest',{id:p.id})));sec.append(r);return sec}
 async function loadTs(){try{TS=await api('setup/tailscale');TSQR=TS.serve&&TS.serve.on?await api('setup/tailscale/qr'):null}catch(x){TS={error:x.message}}drawSet()}
 async function tsAct(path,body,key){SBUSY=key;SMSG=null;drawSet();try{await api('setup/tailscale/'+path,body)}catch(x){SMSG={bad:1,t:x.message,k:key}}SBUSY=null;await loadTs()}
 async function loadUpd(){UPD=null;drawSet();try{UPD=await api('setup/update')}catch(x){UPD={error:x.message}}drawSet()}
@@ -419,12 +650,12 @@ if(!UPD)sub=S.updCheck;else if(UPD.error){sub=S.updFail;right=cbtn(S.recheck,0,l
 return srow('aigit',S.updT,sub,busy('upd')||right)}
 async function loadWeb(){try{WEB=await api('setup/web')}catch(x){WEB={error:x.message}}drawSet()}
 async function webAct(path,body){SBUSY='web';SMSG=null;drawSet();try{const r=await api('setup/web/'+path,body);if(r.pass)WEBNEW={id:r.id,user:r.user,pass:r.pass};if(path==='on'&&!body.on)WEBNEW=null}catch(x){SMSG={bad:1,t:x.message,k:'web'}}SBUSY=null;await loadWeb()}
-function webSec(busy){const sec=E('div','sec');sec.id='websec';sec.append(E('h3','',S.webT));if(!WEB){sec.append(E('div','ph',S.loading));return sec}if(WEB.error){sec.append(E('div','smsg bad',WEB.error));return sec}
-const f=WEB.funnel||{},can=f.available;sec.append(srow('pickle',S.webRow,can||WEB.on?(WEB.on&&WEB.url?WEB.url:S.webSub):(f.why||S.webNo),busy('web')||cbtn(WEB.on?S.webOffB||S.tsOffB:S.webOn,!WEB.on,()=>webAct('on',{on:!WEB.on}),!WEB.on&&!can)))
+function webSec(busy){const sec=E('div','sec');sec.id='websec';sec.append(E('h3','',LANG==='ko'?'웹팀':'Web team'));if(!WEB){sec.append(E('div','ph',S.loading));return sec}if(WEB.error){sec.append(E('div','smsg bad',WEB.error));return sec}
+const f=WEB.funnel||{},can=f.available;sec.append(srow('tailscale',WEB.on?(LANG==='ko'?'웹 연결 주소':'Web address'):S.webRow,can||WEB.on?(WEB.on&&WEB.url?WEB.url:S.webSub):(f.why||S.webNo),busy('web')||cbtn(WEB.on?S.webOffB||S.tsOffB:S.webOn,!WEB.on,()=>webAct('on',{on:!WEB.on}),!WEB.on&&!can)))
 if(WEB.on){const gs=WEB.guests||[];if(!gs.length)sec.append(E('div','smsg',S.webNone))
 for(const g of gs){const w=E('span','on');if(['dots','grok'].includes(g.id))w.append(cbtn(S.webHow,0,()=>openGuide(g.id)));w.append(cbtn(S.webPass,0,()=>webAct('pass',{id:g.id})),cbtn(S.disconnect,0,()=>webAct('remove',{id:g.id})));sec.append(srow(g.id,g.name,S.webUser+': '+g.user,busy('web')?null:w))
 if(WEBNEW&&WEBNEW.id===g.id){const q=E('div','tsqr'),tx=E('div','tsq'),pw=WEBNEW.pass;const mcp=['dots','grok'].includes(g.id)?String(WEB.url||'').replace(/\/$/,'')+'/mcp':'';tx.append(E('small','',['dots','grok'].includes(g.id)?S.webInfoMcp:S.webInfo),E('code','',S.webUrl+': '+(WEB.url||'')));if(mcp)tx.append(E('code','',S.webMcp+': '+mcp));tx.append(E('code','',S.webUser+': '+WEBNEW.user),E('code','',S.webPw+': '+pw));const c=cbtn(S.webCopy,1,async()=>{try{await navigator.clipboard.writeText(`${S.webUrl}: ${WEB.url}\n${mcp?S.webMcp+': '+mcp+'\n':''}${S.webUser}: ${WEBNEW.user}\n${S.webPw}: ${pw}`)}catch{}c.textContent=S.webCopied;setTimeout(()=>c.textContent=S.webCopy,1500)});tx.append(c);if(mcp)tx.append(cbtn(S.webHow,0,()=>openGuide(g.id)));q.append(tx);sec.append(q)}}
-const miss=(WEB.presets||[]).filter(p=>!gs.some(g=>g.id===p.id));if(miss.length){const r=E('div','');r.style.cssText='display:flex;gap:8px;flex-wrap:wrap;padding:6px 8px 4px 42px';for(const p of miss)r.append(cbtn(S.webAdd(p.name),0,()=>webAct('guest',{id:p.id})));sec.append(r)}}
+const miss=(WEB.presets||[]).filter(p=>!gs.some(g=>g.id===p.id));if(miss.length&&!gs.length){const r=E('div','');r.style.cssText='display:flex;gap:8px;flex-wrap:wrap;padding:6px 8px 4px 42px';for(const p of miss)r.append(cbtn(S.webAdd(p.name),0,()=>webAct('guest',{id:p.id})));sec.append(r)}}
 if(SMSG&&SMSG.k==='web')sec.append(E('div','smsg'+(SMSG.bad?' bad':''),SMSG.t));return sec}
 function tsSec(busy){const sec=E('div','sec');sec.append(E('h3','',S.tsT));if(!TS){sec.append(E('div','ph',S.loading));return sec}
 if(TS.error){sec.append(E('div','smsg bad',TS.error));return sec}
@@ -435,7 +666,7 @@ if(on&&TSQR){const q=E('div','tsqr'),im=E('img');im.alt='QR';im.src='data:image/
 if(SMSG&&SMSG.k==='ts')sec.append(E('div','smsg'+(SMSG.bad?' bad':''),SMSG.t))
 if(TS.peers&&TS.peers.length){sec.append(E('h3','',S.tsPcs));for(const p of TS.peers){const k='tsp:'+p.dns,st=E('span','on');if(p.added){st.append(E('span','dot ok'),S.tsAdded)}const right=busy(k)||(p.added?st:cbtn(S.tsAdd,1,()=>tsAct('add',{dns:p.dns,label:p.name},k),!p.online));sec.append(srow('pc',p.name,p.online?p.os:S.tsOffline+' · '+p.os,right));if(SMSG&&SMSG.k===k)sec.append(E('div','smsg'+(SMSG.bad?' bad':''),SMSG.t))}}
 return sec}
-async function loadSet(){try{SET=await api('setup')}catch(x){SMSG={bad:1,t:x.message}}drawSet()}
+async function loadSet(){try{SET=await api('setup');try{localStorage.setCache=JSON.stringify(SET)}catch{}}catch(x){SMSG={bad:1,t:x.message}}drawSet()}
 async function act(path,body,key){SBUSY=key;SMSG=null;drawSet();try{const r=await api('setup/'+path,body);SMSG={t:r.msg||'',k:key};const mine=SMSG;setTimeout(()=>{if(SMSG===mine){SMSG=null;drawSet()}},5000);await loadSet()}catch(x){SMSG={bad:1,t:x.message,k:key}}SBUSY=null;drawSet()}
 function pkStop(){if(PKT){clearTimeout(PKT);PKT=null}}
 function pkSchedule(seq){pkStop();PKT=setTimeout(()=>pkPoll(seq),700)}
@@ -447,12 +678,12 @@ function srow(k,name,sub,right){const r=E('div','srow');r.append(hicon(TICON[k]|
 async function dotsWeb(){if(!WEB||!WEB.on)await webAct('on',{on:true});if(WEB&&WEB.on)await webAct('guest',{id:'dots'});const el=document.getElementById('websec');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
 function cbtn(label,pri,fn,dis){const b=E('button','btn'+(pri?' pri':''),label);b.type='button';b.disabled=!!dis;b.onclick=fn;return b}
 function drawSet(){if(!SET){if(SMSG){const m=E('div','smsg bad',SMSG.t);$('set').replaceChildren(m)}return}const out=[],busy=k=>SBUSY===k?E('span','spin'):null
-const ag=E('div','sec');ag.append(E('h3','',S.agents))
-for(const k of ['pickle','muse','aside','dots']){const a=SET.agents[k];if(!a)continue;const nm=k==='dots'?'ChatGPT Dots':k==='pickle'?(PROF.pickle&&PROF.pickle.name?`${PROF.pickle.name} (${LANG==='ko'?'피클':'Pickle'})`:(LANG==='ko'?'피클':'Pickle')):k==='muse'?(PROF.muse&&PROF.muse.name?`${PROF.muse.name} (${LANG==='ko'?'뮤즈':'Muse'})`:(LANG==='ko'?'메타 뮤즈':'Meta Muse')):'Aside'
+const agOn=E('div','sec'),agOff=E('div','sec');agOn.append(E('h3','',S.agents));agOff.append(E('h3','',LANG==='ko'?'직접 연결':'Direct connections'));let ag=agOff
+for(const k of ['pickle','muse','aside','dots']){const a=SET.agents[k];if(!a||(k==='dots'&&a.connected))continue;ag=a.connected?agOn:agOff;const nm=k==='dots'?'ChatGPT Dots':k==='pickle'?(PROF.pickle&&PROF.pickle.name?`${PROF.pickle.name} (${LANG==='ko'?'피클':'Pickle'})`:(LANG==='ko'?'피클':'Pickle')):k==='muse'?(PROF.muse&&PROF.muse.name?`${PROF.muse.name} (${LANG==='ko'?'뮤즈':'Muse'})`:(LANG==='ko'?'메타 뮤즈':'Meta Muse')):'Aside'
 let right,sub=a.connected?null:a.why
 if(SBUSY===k)right=busy(k)
 else if(a.connected){const w=E('span','on');w.append(E('span','dot '+(a.running?'ok':'busy')),S.connected,cbtn(S.disconnect,0,()=>act('disconnect',{name:k},k)));right=w}
-else if(k==='dots'&&a.need==='token'){const wg=WEB&&WEB.guests&&WEB.guests.find(g=>g.id==='dots');if(DSTEP)right=cbtn(S.cancel,0,()=>{DSTEP=0;DMS=null;SMSG=null;drawSet()});else if(wg){const w=E('span','on');w.append(E('span','dot '+(WEB.on?'ok':'busy')),S.dotsWeb,cbtn(S.webHow,0,()=>openGuide('dots')));right=w}else{const w=E('span','on');w.append(cbtn(S.viaSlack,0,()=>{DSTEP=1;drawSet()}),cbtn(S.connect,1,dotsWeb));right=w}sub=wg?null:S.dotsNeed}   // 닷츠(12-03): 기본은 웹 연결(닷이 자기 브라우저로 들어옴), 슬랙 DM은 보조
+else if(k==='dots'&&a.need==='token'){const wg=WEB&&WEB.guests&&WEB.guests.find(g=>g.id==='dots');if(DSTEP)right=cbtn(S.cancel,0,()=>{DSTEP=0;DMS=null;SMSG=null;drawSet()});else if(wg){const w=E('span','on');w.append(E('span','dot '+(WEB.on?'ok':'busy')),S.dotsWeb,cbtn(S.webHow,0,()=>openGuide('dots')),cbtn(S.viaSlack,0,openSlackStep1));right=w}else{const w=E('span','on');w.append(cbtn(S.viaSlack,0,openSlackStep1),cbtn(S.connect,1,dotsWeb));right=w}sub=wg?null:S.dotsNeed}   // 닷츠(12-03): 기본은 웹 연결(닷이 자기 브라우저로 들어옴), 슬랙 DM은 보조
 else if(k==='pickle'&&a.need==='login'){sub=PK?null:S.pkSub;right=PK?cbtn(S.cancel,0,pkCancel):cbtn(S.connect,1,pkStart)}
 else if(a.need)right=cbtn(S.recheck,0,()=>{SET=null;loadSet()})
 else right=cbtn(S.connect,1,()=>act('connect',{name:k},k))
@@ -461,28 +692,107 @@ if(k==='pickle'&&PK&&!a.connected)ag.append(pkBox())
 if(k==='dots'&&DSTEP===1&&!a.connected){const f=E('form','login'),i=E('input','txt');i.type='password';i.autocomplete='off';i.placeholder=S.slackTok;const b=E('button','btn pri',S.next);b.disabled=SBUSY==='dots';f.append(i,b);f.onsubmit=async e=>{e.preventDefault();const v=i.value.trim();if(!v)return;i.value='';SBUSY='dots';SMSG=null;drawSet();try{const r=await api('setup/dots/token',{token:v});DMS=r.dms||[];DSTEP=2}catch(x){SMSG={bad:1,t:x.message,k:'dots'}}SBUSY=null;drawSet()};ag.append(f);setTimeout(()=>i.focus(),0)}
 if(k==='dots'&&DSTEP===2&&!a.connected){const w=E('div','login dms');if(!DMS.length)w.append(E('small','',S.noDm));for(const d of DMS){const b=cbtn(d.name,0,()=>{DSTEP=0;act('dots/pick',{channel:d.channel,name:d.name},'dots')});w.append(b)}ag.append(w)}
 if(SMSG&&SMSG.k===k)ag.append(E('div','smsg'+(SMSG.bad?' bad':''),SMSG.t))}
-out.push(ag)
-const tl=E('div','sec');tl.append(E('h3','',S.tools));{const th=E('div','toolhint');th.textContent=S.toolsHint;tl.append(th)}
-for(const [k,t] of Object.entries(SET.tools)){let right;if(SBUSY===k)right=busy(k);else if(t.connected){const w=E('span','on');w.append(E('span','dot ok'),S.connected,cbtn(S.disconnect,0,()=>act('disconnect',{name:k},k)));right=w}else if(t.found)right=cbtn(S.connect,1,()=>act('connect',{name:k},k))
-tl.append(srow(k,t.label,t.found||t.connected?null:S.notInst,right));if(SMSG&&SMSG.k===k)tl.append(E('div','smsg'+(SMSG.bad?' bad':''),SMSG.t))}
-out.push(tl)
+const llmOn=Array.isArray(SET.llms)&&SET.llms.length>0
+out.push(webSec(busy),toolSec(busy,true))
+if(agOn.children.length>1)out.push(agOn)
+if(llmOn)out.push(llmSec(busy))
 out.push(tsSec(busy));
-out.push(webSec(busy));
 {const lg=E('div','sec');lg.append(E('h3','',S.langT));const r=E('div','srow'),seg=E('div','lseg');for(const [k,t] of [['ko','한국어'],['en','English']]){const b=E('button','btn'+(LANG===k?' pri':''),t);b.type='button';b.onclick=()=>{if(LANG===k)return;try{localStorage.lang=k}catch{}const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.delete('lang');history.replaceState(0,'',u.pathname+u.search+u.hash)}LANG=k;S=SS[k];labels();rl='';last='';drawSet();tick()};seg.append(b)}r.append(seg);lg.append(r);out.push(lg)}
 {const cs=E('div','sec');cs.append(E('h3','',S.ctrT));const r=E('div','srow ctr'),lo=E('span','ctrl',S.ctrLo),hi=E('span','ctrl',S.ctrHi),i=E('input');i.type='range';i.min='0';i.max='100';i.step='1';i.value=String(ctrGet());i.setAttribute('aria-label',S.ctrT);i.oninput=()=>{ctrSet(+i.value)};i.ondblclick=()=>{i.value='50';ctrSet(50)};r.append(lo,i,hi);cs.append(r);if(!ctrDark())cs.append(E('div','smsg',S.ctrOnlyDark));out.push(cs)}
 const sv=E('div','sec');sv.append(E('h3','',S.server));const on=SET.server.autostart;sv.append(srow('aigit','AIGIT'+(SET.server.version?' '+SET.server.version:''),on?S.autoOn:S.autoOff,SBUSY==='server'?busy('server'):on?(()=>{const w=E('span','on');w.append(E('span','dot ok'),S.srvOn);return w})():cbtn(S.turnOn,1,()=>act('autostart',{},'server'))));if(SMSG&&SMSG.k==='server')sv.append(E('div','smsg'+(SMSG.bad?' bad':''),SMSG.t));sv.append(updRow(busy));if(SMSG&&SMSG.k==='upd')sv.append(E('div','smsg'+(SMSG.bad?' bad':''),SMSG.t));out.push(sv)
+out.push(foldSec([slackSec(busy),agOff.children.length>1?agOff:null,llmOn?null:llmSec(busy),webMore(),toolSec(busy,false)]))
 if(SMSG&&!SMSG.k&&SMSG.t)out.push(E('div','smsg'+(SMSG.bad?' bad':''),SMSG.t))
 $('set').replaceChildren(...out)}
 $('gear').onclick=openSet;$('sx').onclick=()=>$('sdlg').close();$('sdlg').addEventListener('close',()=>{if(PK&&PK.active)pkCancel();else{PKSEQ++;pkStop();PK=null;PKK=''}});window.addEventListener('pagehide',()=>{if(PK&&PK.active&&!PANEL)try{fetch('/api/setup/pickle/passkey/cancel',{method:'POST',headers:{'x-agenttalk':T,'content-type':'application/json'},body:'{}',keepalive:true})}catch{}})
 $('new').onclick=$('new2').onclick=openNew;$('x').onclick=()=>$('dlg').close()
-$('open').onclick=async()=>{const who=[...$('pick').querySelectorAll('.cb:checked:not(:disabled)')].map(c=>({machine:c.dataset.m,key:c.dataset.k}));$('open').disabled=true;try{if(ADD){await api('rooms/'+ADD+'/add',{who});$('dlg').close();last='';await room()}else{const r=await api('rooms',{kind:'chat',who});$('dlg').close();pick(r.id)}}catch(x){$('sel').textContent=x.message;$('open').disabled=false}}
+$('open').onclick=async()=>{const who=[...$('pick').querySelectorAll('.cb:checked:not(:disabled)')].map(c=>({machine:c.dataset.m,key:c.dataset.k}));$('open').disabled=true;try{if(ADD){await api('rooms/'+ADD+'/add',{who});$('dlg').close();last='';await room()}else{const r=await api('rooms',{kind:'chat',who,workspace:$('workPath').value});$('dlg').close();pick(r.id)}}catch(x){$('sel').textContent=x.message;$('open').disabled=false}}
 // ---- 갱신 ----
 function pairScreen(on){let p=$('pair');if(!on){if(p)p.remove();return}if(p)return;p=E('div','pair');const lg=$('lt').querySelector('svg');if(lg)p.append(lg.cloneNode(true));p.append(E('p','',S.pairT),E('small','',S.pairS));document.body.append(p)}
 // GitHub 별(12-02): 처음 한 번만 묻는다. 「별 누르기」를 눌렀을 때만 누른다
 let STARCK=0
 function starAsk(url){const d=$('stardlg'),b=E('div','star'),lg=$('lt').querySelector('svg');if(lg)b.append(lg.cloneNode(true));b.append(E('b','',S.starT),E('p','',S.starS));let done=0;const no=async()=>{if(done)return;done=1;try{await api('setup/star',{yes:false})}catch{}};const x=E('button','ib sx');x.type='button';x.ariaLabel='close';x.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>';x.onclick=()=>d.close();d.onclose=()=>no();const f=E('div','sbtns'),yes=cbtn(S.starYes,1,async()=>{if(done)return;done=1;yes.disabled=true;let r={};try{r=await api('setup/star',{yes:true})}catch{}if(r.starred){b.replaceChildren(E('b','',S.starOk));setTimeout(()=>d.close(),1600)}else{const a=E('a','btn pri',S.starOpen);a.href=r.url||url;a.target='_blank';a.rel='noopener';a.onclick=()=>setTimeout(()=>d.close(),300);b.replaceChildren(E('p','',S.starManual),a)}});f.append(yes);b.append(f);d.replaceChildren(x,b);d.showModal();yes.focus()}
-async function tick(){try{await rooms();pairScreen(false);if(!STARCK){STARCK=1;api('setup/star').then(r=>{if(r&&r.ask)setTimeout(()=>starAsk(r.url),1200)}).catch(()=>{})}await room()}catch(e){if(!PANEL&&(!T||/권한|403/.test(e.message))){pairScreen(true);return}$('desk').textContent=S.disc+' · '+e.message}}
-setInterval(()=>document.hidden||tick(),1500);tick()
+let quotaTask=null,quotaManual=false,quotaNote=''
+let USG=null,USG_AT=0,MOD_AT=0,QSAVED='',QSAVED_T=0
+const qOpen=()=>{try{return localStorage.qbarOpen!=='0'}catch{return true}}
+const setQOpen=v=>{try{localStorage.qbarOpen=v?'1':'0'}catch{}renderQbar(true)}
+const fmtTok=n=>n==null?'--':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'k':String(n)
+const fmtRem=ms=>{if(!ms)return'';const d=ms-Date.now();if(d<=0)return'리셋';const m=Math.floor(d/60000),dd=Math.floor(m/1440),h=Math.floor((m%1440)/60),mm=m%60;return dd>=1?`${dd}d${h?h+'h':''}`:h>=1?`${h}h${mm?mm+'m':''}`:`${Math.max(1,mm)}m`}
+const remCls=pct=>pct==null?'':pct>=50?'gok':pct>=20?'gwarn':'gbad'
+function makeGauge(remPct){const g=E('span','gauge'),p=Math.max(0,Math.min(100,remPct||0)),full=Math.floor(p/20),rest=p%20;for(let i=0;i<5;i++){const b=E('span','gb'+(i<full?' on':i===full&&rest>=8?' part':''));g.append(b)}return g}
+function makeMetric(label,remPct,resetMs,expired,tip){const w=E('span','gwrap'+(remPct!=null?' '+remCls(remPct):''));if(tip)w.title=tip;w.append(E('span','qlbl',label+':'));if(remPct!=null){w.append(makeGauge(remPct),E('span','',remPct+'%'));const r=expired?'리셋':fmtRem(resetMs);if(r)w.append(E('span','grem',`(${r})`))}else w.append(E('span','qlbl','--'));return w}
+function makeTokMetric(label,tok,tip){const w=E('span','gwrap gtok');if(tip)w.title=tip;w.append(E('span','qlbl',label+':'),E('span','',fmtTok(tok)+' tok'));return w}
+function makeQSel(cls,aria,cur,opts,onCh){const s=E('select','qsel '+cls);s.setAttribute('aria-label',aria);for(const [v,t] of opts){const o=E('option','',t);o.value=v;if(v===cur)o.selected=true;s.append(o)}s.onchange=()=>onCh(s.value);return s}
+async function loadQuickMod(){try{MOD=(await api('setup/models')).tools;MOD_AT=Date.now();renderQbar(false)}catch{}}
+async function saveQuickMod(tool,model,effort){try{MOD=(await api('setup/models',{tool,model,effort})).tools;QSAVED='저장됨';clearTimeout(QSAVED_T);QSAVED_T=setTimeout(()=>{QSAVED='';renderQbar(true)},1800);renderQbar(true);if($('sdlg').open)drawSet()}catch(x){QSAVED='실패: '+x.message;clearTimeout(QSAVED_T);QSAVED_T=setTimeout(()=>{QSAVED='';renderQbar(true)},3000);renderQbar(true)}}
+function renderQbar(force){const bar=$('qbar');if(!bar)return;if(!force&&bar.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return
+if(!USG&&!(R&&R.wd)&&!Array.isArray(MOD)){bar.hidden=true;return}bar.hidden=false
+const open=qOpen(),top=E('div','qtop'),tog=E('button','qtog',(open?'▾':'▸')+' 모델 · 쿼터');tog.type='button';tog.onclick=()=>setQOpen(!open);top.append(tog)
+const c=(USG&&USG.claude)||{},cx=(USG&&USG.codex)||{},ag=(USG&&USG.antigravity)||{}
+const clR5=c.used5hPct!=null?Math.max(0,100-c.used5hPct):null,clR7=c.used7dPct!=null?Math.max(0,100-c.used7dPct):null
+const cxR5=cx.used5hPct!=null?Math.max(0,100-cx.used5hPct):null,cxR7=cx.used7dPct!=null?Math.max(0,100-cx.used7dPct):null
+if(!open&&USG){const sm=E('span','qsum'),clSum=(clR5!=null||clR7!=null)?`${clR5??'--'}%/${clR7??'--'}%`:`${fmtTok(c.tokens5h)}/${fmtTok(c.tokens7d)}`;sm.append(E('b','','AGY'),` ${ag.rem5hPct??'--'}%/${ag.rem7dPct??'--'}% · `,E('b','','Codex'),` ${cxR5??'--'}%/${cxR7??'--'}% · `,E('b','','Claude'),` ${clSum}`);top.append(sm)}
+if(QSAVED)top.append(E('span','qsaved',QSAVED))
+if(R&&R.wd){const w=R.wd,st=w.done?'완료':w.paused?'일시정지':w.active?'진행 중':'대기',cls=w.done?'':w.paused?'pause':w.active?'run':'',pend=w.pendingCount>0?` · 웹 대기 ${w.pendingCount}`:'';const wd=E('span','qwd'+(cls?' '+cls:''),`지휘 ${w.coord||'-'} · ${st} · ${w.hops}/${w.maxHops}턴${pend}`);wd.title=`자동 이어달리기 ${w.nudges}/${w.maxNudges}회`;top.append(wd)}
+const rb=E('button','qref',quotaManual?'조회 중…':'↻ 쿼터 새로고침')
+rb.type='button';rb.title='쿼터 조회 및 현재 방 턴 초기화';rb.disabled=quotaManual;rb.onclick=()=>loadUsage(true);top.append(rb)
+if(quotaNote){const note=E('span','',quotaNote);note.style.fontSize='12px';note.setAttribute('role','status');top.append(note)}
+const parts=[top]
+if(open){const body=E('div','qbody'),mBy=Object.fromEntries((Array.isArray(MOD)?MOD:[]).map(t=>[t.tool,t]))
+const rows=[
+{id:'antigravity',label:'Antigravity',render:()=>{const tip5=`Gemini 5h 잔여 ${ag.rem5hPct??'--'}% (Claude/GPT 풀: ${ag.otherRem5hPct??'--'}%)`,tip7=`Gemini 7d 잔여 ${ag.rem7dPct??'--'}% (Claude/GPT 풀: ${ag.otherRem7dPct??'--'}%)`;return[makeMetric('5h',ag.rem5hPct,ag.resets5hMs,false,tip5),E('span','qsep','|'),makeMetric('7d',ag.rem7dPct,ag.resets7dMs,false,tip7)]}},
+{id:'codex',label:'Codex',render:()=>{const tip=`사용률 5h ${cx.used5hPct??'--'}% / 7d ${cx.used7dPct??'--'}% · 토큰 5h ${fmtTok(cx.tokens5h)} / 7d ${fmtTok(cx.tokens7d)}`;return[makeMetric('5h',cxR5,cx.resets5hMs,cx.expired5h,tip),E('span','qsep','|'),makeMetric('7d',cxR7,cx.resets7dMs,cx.expired7d,tip)]}},
+{id:'claude',label:'Claude Code',render:()=>{if(clR5!=null||clR7!=null){const tip=`사용률 5h ${c.used5hPct??'--'}% / 7d ${c.used7dPct??'--'}% · 토큰 5h ${fmtTok(c.tokens5h)} / 7d ${fmtTok(c.tokens7d)}`;return[makeMetric('5h',clR5,c.resets5hMs,c.expired5h,tip),E('span','qsep','|'),makeMetric('7d',clR7,c.resets7dMs,c.expired7d,tip)]}return[makeTokMetric('5h',c.tokens5h,'로컬 Claude 세션 로그 기준 최근 5시간 토큰'),E('span','qsep','|'),makeTokMetric('7d',c.tokens7d,'로컬 Claude 세션 로그 기준 최근 7일 토큰')]}}
+]
+for(const info of rows){const r=E('div','qrow'),agTag=E('span','qagent');agTag.append(hicon(info.id,info.label),E('span','',info.label));r.append(agTag)
+const mt=mBy[info.id]
+if(mt){r.append(makeQSel('qm',info.label+' 모델',mt.model,[['','기본 모델'],...mt.models.map(m=>[m.id,m.name])],v=>saveQuickMod(info.id,v,mt.effort)))
+if(mt.efforts&&mt.efforts.length){r.append(E('span','qsep','|'),E('span','qlbl','effort:'),makeQSel('qe-'+(mt.effort||'default'),info.label+' 추론 수준',mt.effort,[['','default'],...mt.efforts.map(e=>[e,e])],v=>saveQuickMod(info.id,mt.model,v)))}
+r.append(E('span','qsep','|'))}
+else{r.append(E('span','qlbl','모델 불러오는 중…'),E('span','qsep','|'))}
+r.append(...info.render())
+const v=USG?.[info.id]
+if(v){
+ const tok=E('span','qlbl','토큰 5h '+fmtTok(v.tokens5h)+' · 7d '+fmtTok(v.tokens7d)+(info.id==='antigravity'?' (방 집계)':''))
+ tok.title=(info.id==='antigravity'?'집계 시작 이후 에이지트 완료 요청 · ':'서비스별 로컬 기록 · ')+[v.tokens5h,v.tokens7d].map(n=>n?.toLocaleString()??'기록 없음').join(' / ')
+ r.append(tok)
+}
+body.append(r)}
+parts.push(body)}
+bar.replaceChildren(...parts)}
+setInterval(()=>{for(const el of document.querySelectorAll('.workstatus [data-started]')){
+ const sec=Math.max(0,Math.floor((Date.now()-Number(el.dataset.started))/1000))
+ el.textContent=' · '+Math.floor(sec/60)+'분 '+sec%60+'초'
+}},1000)
+async function loadUsage(force=false){
+ if(quotaManual||(!force&&(quotaTask||Date.now()-USG_AT<25000)))return
+ if(force){
+   quotaManual=true;quotaNote='';renderQbar(true)
+   const id=cur
+   if(R?.wd && R.id===id){
+     try{
+       const {wd}=await api('rooms/'+id+'/reset-turns',{})
+       if(wd?.hops!==0)throw Error('초기화 응답 오류')
+       if(cur===id && R?.id===id){R.wd=wd;renderQbar(true)}
+     }catch(e){quotaManual=false;quotaNote='턴 초기화 실패 · '+e.message;renderQbar(true);return}
+   }
+   if(quotaTask)await quotaTask
+ }
+ quotaTask=(async()=>{
+   try{
+     const data=await api('usage'+(force?'?refresh=1':''))
+     if(!data?.updatedAt)throw Error('응답을 확인할 수 없습니다')
+     USG=data;USG_AT=Date.now()
+     const missing=['claude','codex','antigravity'].filter(k=>!data[k]?.ok)
+     quotaNote=missing.length?missing.join(', ')+' 조회 불가':'조회 '+new Date(data.updatedAt).toLocaleTimeString('ko-KR',{hour12:false})
+   }catch(e){quotaNote='쿼터 조회 실패 · '+e.message}
+ })()
+ await quotaTask
+ quotaTask=null
+ if(force)quotaManual=false
+ renderQbar(false)
+}
+async function tick(){try{await rooms();pairScreen(false);if(!STARCK){STARCK=1;api('setup/star').then(r=>{if(r&&r.ask)setTimeout(()=>starAsk(r.url),1200)}).catch(()=>{})}await room();if(!USG_AT)loadUsage(false);if(!MOD_AT)loadQuickMod()}catch(e){if(!PANEL&&(!T||/권한|403/.test(e.message))){pairScreen(true);return}$('desk').textContent=S.disc+' · '+e.message}}
+setInterval(()=>document.hidden||tick(),1500);setInterval(()=>document.hidden||loadUsage(false),30000);tick()
 </script>
 </body>
 </html>

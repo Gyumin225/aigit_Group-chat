@@ -11,6 +11,8 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawn, spawnSync } from 'node:child_process'
 import { DIR, HOME, settings } from './settings.mjs'
+import { normalizeSlackCfg, sanitizeSlackCfg } from './dots-bridge.mjs'
+import { sanitizeApiLlms } from './llm-api.mjs'
 
 const PORT = Number(process.env.AGENTTALK_PORT || 48610)
 const NODE = process.execPath
@@ -22,7 +24,7 @@ export const SERVICES = {
   muse: { file: 'muse-bridge.mjs', args: ['run'], label: '뮤즈' },
   aside: { file: 'aside-bridge.mjs', args: ['run'], label: 'Aside' },
   pickle: { file: 'pickle-bridge.mjs', args: ['run'], label: '피클' },
-  dots: { file: 'dots-bridge.mjs', args: ['run'], label: 'Dots' },
+  dots: { file: 'dots-bridge.mjs', args: ['run'], label: '슬랙 단톡방' },
   toolbridge: { file: 'tool-bridge.mjs', args: ['run'], label: '도구 다리' },   // Claude Code·Codex·Gemini를 초대 목록에 띄우고 차례마다 돌린다(12-02)
 }
 const prefix = () => settings().servicePrefix || 'com.aigit.'   // 서비스 이름 앞부분(만든 사람 PC는 옛 이름 com.lean.agenttalk- 를 설정으로 씀)
@@ -45,15 +47,23 @@ export const nodeOk = () => { const [a, b] = process.versions.node.split('.').ma
 export function asideState() {
   const bin = process.env.ASIDE_BIN || which('aside')
   if (!bin) return { ok: false, need: 'install', why: 'Aside 브라우저와 명령줄 도구가 필요합니다(https://aside.com, Aside 설정에서 CLI 설치).' }
+  // The Aside CLI launches the browser even for a passive session query.
+  if (WIN) {
+    const tasks = spawnSync(path.join(process.env.SystemRoot || 'C:/Windows', 'System32', 'tasklist.exe'), ['/FI', 'IMAGENAME eq Aside.exe', '/FO', 'CSV', '/NH'], { encoding: 'utf8', windowsHide: true, timeout: 4000 })
+    if (tasks.status !== 0 || !/^"Aside\.exe",/im.test(tasks.stdout)) {
+      return { ok: false, bin, need: 'start', why: 'Aside 앱을 직접 실행한 후 연결해 주세요.' }
+    }
+  }
   const r = exec(bin, ['session', 'list'], { encoding: 'utf8', timeout: 20000 })
   if (r.status !== 0) return { ok: false, bin, need: 'login', why: 'Aside 명령줄 로그인이 필요합니다. 터미널에서 aside login 을 실행한 뒤 Aside 앱 설정 > 계정 > 기기에서 확인해 주세요.' }
   return { ok: true, bin }
 }
 export const pickleLogged = () => fs.existsSync(path.join(HOME, 'pickle-session.json'))
-export const dotsReady = () => { try { return !!JSON.parse(fs.readFileSync(path.join(HOME, 'dots.json'), 'utf8')).channel } catch { return false } }
+const readDotsRaw = () => { try { return JSON.parse(fs.readFileSync(path.join(HOME, 'dots.json'), 'utf8')) } catch { return null } }
+export const dotsReady = () => !!sanitizeSlackCfg(readDotsRaw()).configured
 
 // ---- 자동 실행 등록 ----
-const envPath = () => [...new Set([path.dirname(NODE), asideState().bin ? path.dirname(asideState().bin) : '', ...(WIN ? [...WIN_DIRS(), process.env.PATH || ''] : [path.join(os.homedir(), '.local/bin'), '/opt/homebrew/bin', '/usr/local/bin', '/usr/bin', '/bin', '/usr/sbin', '/sbin'])].filter((d) => d && d !== '.'))].join(path.delimiter)   // 검수 낮음 1: 현재 폴더(.)는 넣지 않음
+const envPath = () => [...new Set([path.dirname(NODE), path.dirname(process.env.ASIDE_BIN || which('aside') || '.'), ...(WIN ? [...WIN_DIRS(), process.env.PATH || ''] : [path.join(os.homedir(), '.local/bin'), '/opt/homebrew/bin', '/usr/local/bin', '/usr/bin', '/bin', '/usr/sbin', '/sbin'])].filter((d) => d && d !== '.'))].join(path.delimiter)   // 검수 낮음 1: 현재 폴더(.)는 넣지 않음
 const extraEnv = () => Object.fromEntries(['AGENTTALK_HOME', 'AGENTTALK_PORT', 'ASIDE_BIN'].filter((n) => process.env[n]).map((n) => [n, process.env[n]]))   // 기본과 다른 폴더·포트로 깔 때
 const plistPath = (k) => path.join(os.homedir(), 'Library/LaunchAgents', label(k) + '.plist')
 const unitPath = (k) => path.join(os.homedir(), '.config/systemd/user', label(k) + '.service')
@@ -115,6 +125,7 @@ async function waitServer() { for (let i = 0; i < 60; i++) { if (await serverUp(
 // 새 판으로 바뀐 뒤 자동 실행 중인 다리를 다시 띄운다(검수 중간 1: 다리는 옛 코드로 계속 돎)
 function kick(k) { if (MAC) spawnSync('launchctl', ['kickstart', '-k', `gui/${process.getuid()}/${label(k)}`], { stdio: 'ignore' }); else if (WIN) { remove(k, { keepFile: true }); spawnSync('wscript', [vbsPath(k)], { stdio: 'ignore', windowsHide: true }) } else spawnSync('systemctl', ['--user', 'restart', label(k)], { stdio: 'ignore' }) }
 function ensureBridge(k) { if (!installed(k)) install(k); else kick(k) }
+export const ensureToolBridge = () => ensureBridge('toolbridge')
 // 업데이트 뒤(12-02): 다리들을 먼저 다시 띄우고, 서버는 마지막에. 서버가 자기 자신을 다시 띄우므로 떨어진 프로세스에 맡긴다
 // 서버를 다시 띄우는 명령(자동 실행이 등록된 PC만). 업데이트 감시 프로세스도 이것으로 되돌린 판을 띄운다
 export function serverRestartCmd() {
@@ -151,7 +162,7 @@ function jsonEdit(f, fn) {
 }
 export const TOOLS = {
   // Claude Code: 에이지트 플러그인(MCP 도구·쓰는 법)을 깐다. 공개 저장소에서 받고, 안 되면(오프라인 등) 이 프로그램 폴더를 마켓플레이스로 쓴다
-  claude: { label: 'Claude Code', bin: 'claude', add: (b) => { let r = exec(b, ['plugin', 'marketplace', 'add', 'beyondworks/aigit'], { encoding: 'utf8', timeout: 120000 }); if (r.status !== 0 && !/already/i.test(`${r.stdout}${r.stderr}`)) r = exec(b, ['plugin', 'marketplace', 'add', DIR], { encoding: 'utf8', timeout: 60000 }); return exec(b, ['plugin', 'install', 'aigit@aigit'], { encoding: 'utf8', timeout: 120000 }) }, del: (b) => exec(b, ['plugin', 'uninstall', 'aigit@aigit'], { encoding: 'utf8', timeout: 60000 }), has: (b) => /aigit@aigit/.test(exec(b, ['plugin', 'list'], { encoding: 'utf8', timeout: 30000 }).stdout || '') },
+  claude: { label: 'Claude Code', bin: 'claude', add: (b) => { let r = exec(b, ['plugin', 'marketplace', 'add', 'Gyumin225/aigit_Group-chat'], { encoding: 'utf8', timeout: 120000 }); if (r.status !== 0 && !/already/i.test(`${r.stdout}${r.stderr}`)) r = exec(b, ['plugin', 'marketplace', 'add', DIR], { encoding: 'utf8', timeout: 60000 }); return exec(b, ['plugin', 'install', 'aigit@aigit'], { encoding: 'utf8', timeout: 120000 }) }, del: (b) => exec(b, ['plugin', 'uninstall', 'aigit@aigit'], { encoding: 'utf8', timeout: 60000 }), has: (b) => /aigit@aigit/.test(exec(b, ['plugin', 'list'], { encoding: 'utf8', timeout: 30000 }).stdout || '') },
   codex: { label: 'Codex', bin: 'codex', add: (b) => { exec(b, ['mcp', 'remove', 'aigit'], { stdio: 'ignore' }); return exec(b, ['mcp', 'add', 'aigit', '--env', 'AIGIT_CLIENT=codex', '--', NODE, MCP()], { encoding: 'utf8' }) }, del: (b) => exec(b, ['mcp', 'remove', 'aigit'], { encoding: 'utf8' }), has: () => /\[mcp_servers\.aigit\]/.test(read(path.join(process.env.CODEX_HOME || path.join(os.homedir(), '.codex'), 'config.toml'))) },
   antigravity: { label: 'Antigravity', bin: 'agy', add: (b) => { exec(b, ['mcp', 'remove', 'aigit'], { stdio: 'ignore' }); return exec(b, ['mcp', 'add', '--env', 'AIGIT_CLIENT=antigravity', 'aigit', NODE, MCP()], { encoding: 'utf8' }) }, del: (b) => exec(b, ['mcp', 'remove', 'aigit'], { encoding: 'utf8' }), has: (b) => /\baigit\b/.test(exec(b, ['mcp', 'list'], { encoding: 'utf8', timeout: 15000 }).stdout || '') },
   gemini: { label: 'Gemini CLI', bin: 'gemini', add: (b) => { exec(b, ['mcp', 'remove', '--scope', 'user', 'aigit'], { stdio: 'ignore' }); return exec(b, ['mcp', 'add', '--scope', 'user', '-e', 'AIGIT_CLIENT=gemini', 'aigit', NODE, MCP()], { encoding: 'utf8' }) }, del: (b) => exec(b, ['mcp', 'remove', '--scope', 'user', 'aigit'], { encoding: 'utf8' }), has: () => /"aigit"/.test(read(path.join(os.homedir(), '.gemini/settings.json'))) },
@@ -233,6 +244,8 @@ export async function statusData() {
       ready: k === 'pickle' ? pickleLogged() : k === 'dots' ? dotsReady() : a.ok, need: k === 'dots' ? (dotsReady() ? null : 'token') : k === 'pickle' ? (nodeOk() ? (pickleLogged() ? null : 'login') : 'node') : (a.ok ? null : a.need), why: k === 'dots' ? null : k === 'pickle' ? (nodeOk() ? null : `Node 22.18 이상 필요(지금 ${process.versions.node})`) : (a.ok ? null : a.why) }])),
     tools: Object.fromEntries(Object.keys(TOOLS).map((k) => [k, { label: TOOLS[k].label, ...toolState(k) }])),
     node: process.versions.node, platform: process.platform, config: path.join(HOME, 'config.json'),
+    slack: sanitizeSlackCfg(readDotsRaw()),
+    llms: sanitizeApiLlms(HOME),
   }
 }
 export function uninstall() { for (const k of Object.keys(SERVICES)) remove(k); return `자동 실행을 모두 뺐습니다. 대화 기록과 설정은 ${HOME}에 남아 있습니다.` }

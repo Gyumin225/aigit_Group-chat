@@ -14,6 +14,8 @@ import { orcaSend } from './orca-relay.mjs'
 import { version as appVersion } from './app.mjs'
 import { startWebGuest, webStore, WEB_MUX, PRESETS, guestOf } from './webguest.mjs'
 import { startPasskeyLogin, passkeyStatus, cancelPasskeyLogin } from './pickle-passkey.mjs'
+import { SLACK_MODELS, slackModelDef, normalizeSlackCfg, sanitizeSlackCfg, slackInspect } from './dots-bridge.mjs'
+import { LLM_PRESETS, readApiLlms, sanitizeApiLlms, saveApiLlm, removeApiLlm, testApiLlm } from './llm-api.mjs'
 const DIR = import.meta.dirname, HOME = process.env.AGENTTALK_HOME || path.join(os.homedir(), '.agenttalk'), PORT = Number(process.env.AGENTTALK_PORT || 48610), RPORT = PORT + 1
 fs.mkdirSync(path.join(HOME, 'rooms'), { recursive: true, mode: 0o700 })
 fs.chmodSync(HOME, 0o700)
@@ -44,7 +46,21 @@ const machines = [{ id: 'local', label: (spawnSync('scutil', ['--get', 'Computer
 const rooms = new Map()
 for (const f of fs.readdirSync(path.join(HOME, 'rooms'))) if (f.endsWith('.json')) try { const r = JSON.parse(fs.readFileSync(path.join(HOME, 'rooms', f), 'utf8')); if (r.turn) r.turnAt = Date.now(); if (r.active) for (const k in r.active) r.active[k] = Date.now(); r.people.forEach((p) => { p.given ??= p.seen; p.strikes ??= 0 }); r.had ??= []; r.tried ??= []; rooms.set(r.id, r) } catch (e) { console.error('방 파일을 읽지 못함', f, e.message) }
 let office = null // Lean Office 「에이전트 회의」 동기화(office-sync.mjs) — 방이 바뀌면 알린다
-const save = (r) => { if (rooms.get(r.id) !== r) return; const f = path.join(HOME, 'rooms', r.id + '.json'); fs.writeFileSync(f + '.tmp', JSON.stringify(r), { mode: 0o600 }); fs.renameSync(f + '.tmp', f); office?.nudge() }
+// 로컬 수정(2026-12-30): Windows에서 다른 프로그램이 방 파일을 잠깐 잡으면 rename이 EPERM으로 실패해 서버가 죽었다. 짧게 재시도하고, 그래도 안 되면 1초 뒤 다시 저장한다
+const saveLater = new Map()
+const save = (r) => {
+  if (rooms.get(r.id) !== r) return
+  const f = path.join(HOME, 'rooms', r.id + '.json')
+  for (let i = 0; ; i++) {
+    try { fs.writeFileSync(f + '.tmp', JSON.stringify(r), { mode: 0o600 }); fs.renameSync(f + '.tmp', f); break } catch (e) {
+      if (!['EPERM', 'EACCES', 'EBUSY'].includes(e.code)) throw e
+      if (i < 4) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20 * (i + 1)); continue }
+      if (!saveLater.has(r.id)) { console.error(new Date().toISOString(), '방 저장 미룸(1초 뒤 재시도)', r.id, e.code); saveLater.set(r.id, setTimeout(() => { saveLater.delete(r.id); save(r) }, 1000)) }
+      break
+    }
+  }
+  office?.nudge()
+}
 const same = (a, b) => { a = Buffer.from(a || ''); b = Buffer.from(b); return a.length === b.length && timingSafeEqual(a, b) }
 function run(cmd, args, input, ms) {
   return new Promise((ok) => {
@@ -87,7 +103,7 @@ async function peerList() { // PC별로: 이 PC = Claude 세션 + 오르카 + �
   const [base, orca] = await Promise.all([peerCache.list ? Promise.resolve(peerCache.list) : refreshPeers(), orcaSessions()])
   if (Date.now() - peerCache.at > 12000) refreshPeers()
   const l = base.map((m) => ({ ...m, sessions: [...m.sessions] }))
-  l[0].sessions = [...orca, ...l[0].sessions, ...pickleMachine().sessions.map((x) => ({ ...x, key: 'pickle:' + x.name, mux: '피클', harness: 'pickle', machine: PICKLE })), ...museMachine().sessions.map((x) => ({ ...x, key: 'muse:' + x.name, mux: '뮤즈', harness: 'muse', machine: MUSE })), ...toolMachine().sessions.map((x) => ({ ...x, key: 'tool:' + x.tool, mux: '도구', harness: x.harness, machine: TOOL })), ...asideMachine().sessions.map((x) => ({ ...x, key: 'aside:' + x.sessionId, mux: '어사이드', harness: 'aside', machine: ASIDE })), ...dotsMachine().sessions.map((x) => ({ ...x, key: 'dots:' + x.name, mux: 'Dots', harness: 'dots', machine: DOTS })), ...webMachine().sessions.map((x) => ({ ...x, machine: WEB }))]
+  l[0].sessions = [...orca, ...l[0].sessions, ...pickleMachine().sessions.map((x) => ({ ...x, key: 'pickle:' + x.name, mux: '피클', harness: 'pickle', machine: PICKLE })), ...museMachine().sessions.map((x) => ({ ...x, key: 'muse:' + x.name, mux: '뮤즈', harness: 'muse', machine: MUSE })), ...toolMachine().sessions.map((x) => ({ ...x, key: 'tool:' + x.tool, mux: x.tool.startsWith('api:') ? '외부 LLM' : '도구', harness: x.harness, machine: TOOL })), ...asideMachine().sessions.map((x) => ({ ...x, key: 'aside:' + x.sessionId, mux: '어사이드', harness: 'aside', machine: ASIDE })), ...dotsMachine().sessions.map((x) => ({ ...x, key: 'dots:' + x.model, mux: '슬랙', harness: x.harness, machine: DOTS })), ...webMachine().sessions.map((x) => ({ ...x, machine: WEB }))]
   return l
 }
 const tunnels = new Map(), tried = new Map()
@@ -187,7 +203,34 @@ const asideMachine = () => ({ id: ASIDE, label: '어사이드', error: null, ses
 // ChatGPT 닷츠(12-02): 닷츠는 바깥 프로그램용 API가 없어서, 사용자의 슬랙 DM으로 닷과 주고받는다(닷츠 다리 dots-bridge.mjs). 연결 정보 ~/.agenttalk/dots.json(0600)
 const DOTS = 'dots'; let dotsSeen = 0
 const dotsCfg = () => { try { return JSON.parse(fs.readFileSync(path.join(HOME, 'dots.json'), 'utf8')) } catch { return null } }
-const dotsMachine = () => { const c = dotsCfg(); return { id: DOTS, label: 'Dots', error: null, sessions: c?.channel ? [{ name: 'Dots - ' + (c.name || 'Dot'), status: Date.now() - dotsSeen < 35000 ? 'idle' : 'resting', program: true }] : [] } }
+const dotsMachine = () => {
+  const c = normalizeSlackCfg(dotsCfg())
+  const sessions = []
+  if (c && c.channel && c.bots) {
+    const seen = new Set()
+    const order = [...SLACK_MODELS.map((m) => m.id).filter((id) => c.bots[id]), ...Object.keys(c.bots)]
+    for (const id of order) {
+      if (seen.has(id) || !c.bots[id]) continue
+      seen.add(id)
+      const def = slackModelDef(id, c.bots[id])
+      sessions.push({ name: def.label, model: id, harness: def.harness, status: Date.now() - dotsSeen < 35000 ? 'idle' : 'resting', program: true })
+    }
+  }
+  return { id: DOTS, label: '슬랙', error: null, sessions }
+}
+const slackModelOf = (p, c) => {
+  const pName = String(p.name || '').toLowerCase()
+  const pShort = sh(p.name).toLowerCase()
+  const preset = SLACK_MODELS.find((m) => (p.harness && m.harness === p.harness) || m.label.toLowerCase() === pName || m.aliases.some((a) => a.toLowerCase() === pShort))
+  if (preset) return preset.id
+  if (c?.bots) {
+    for (const [id, b] of Object.entries(c.bots)) {
+      const def = slackModelDef(id, b)
+      if ((p.harness && def.harness === p.harness && p.harness !== 'tool') || def.label.toLowerCase() === pName || def.short.toLowerCase() === pShort || id === pShort) return id
+    }
+  }
+  return 'dots'
+}
 const WEB = 'web', WEBS = webStore(HOME)   // 웹 연결(12-02): 공개 https 화면에 로그인해 쓰는 에이전트(피클의 「내가 쓰는 서비스 연결」). 초대하면 아무 때나 말하는 참가자(tool, mux 웹 연결)로 들어간다
 const webMachine = () => { const c = WEBS.read(); return { id: WEB, label: '웹 연결', error: null, sessions: c.on ? WEBS.guests().map((g) => ({ name: g.name, key: 'web:' + g.id, harness: g.id, mux: WEB_MUX, status: 'idle', program: true })) : [] } }
 // 초대에서 고른 웹 손님(key web:<id>, 옛 web:guest는 피클). 웹 연결이 켜져 있고 비밀번호가 있는 손님만
@@ -220,6 +263,23 @@ const withPickle = async () => [...await Promise.all(machines.map(peersOf)), pic
 const open = () => [...rooms.values()].filter((r) => r.ready && r.status !== 'done')
 function deskCheck() { for (const d of [...desks]) { const out = []; for (const r of open()) { out.push(...hand(r, 10 - out.length)) } if (out.length) return d(out) } }
 const waiters = new Set()
+// 로컬 수정(2026-12-30): 설정 상태 확인(다른 프로그램 실행)과 사용량 집계(7일치 기록 읽기)가 서버 전체를 십여 초씩 멈추게 했다. 따로 띄운 프로세스에서 한다
+const apart = (file, call, ms) => new Promise((ok, no) => {
+  const c = spawn(process.execPath, ['--input-type=module', '-e', `const S=await import(process.argv[1]);process.stdout.write(JSON.stringify(await S.${call}),()=>process.exit(0))`, new URL(file, import.meta.url).href], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] })
+  const bs = [], t = setTimeout(() => c.kill(), ms)
+  c.stdout.on('data', (d) => bs.push(d)); c.on('error', (e) => { clearTimeout(t); no(e) })
+  c.on('close', () => { clearTimeout(t); try { ok(JSON.parse(Buffer.concat(bs).toString('utf8'))) } catch { no(new Error('상태를 확인하지 못했습니다. 잠시 뒤 다시 해 주세요')) } })
+})
+let setupJob = null
+const setupStatus = () => setupJob ??= apart('./setup.mjs', 'statusData()', 60000).finally(() => { setupJob = null })
+let useJob = null, useLast = null, useAt = 0
+const runUsage = (force) => useJob ??= apart('./usage.mjs', `getUsage(${force ? 'true' : 'false'})`, 90000).then((d) => { if (!d.antigravity?.ok && useLast?.antigravity?.ok) d.antigravity = useLast.antigravity; return (useLast = d) }).finally(() => { useAt = Date.now(); useJob = null })
+function usageNow(force) {   // 한 번 구한 값은 바로 주고, 3분이 지났으면 뒤에서 새로 구한다. 새로고침 단추는 새 값을 기다린다
+  if (force) return runUsage(true)
+  if (!useLast) return runUsage(false)
+  if (Date.now() - useAt > 180000) runUsage(false).catch(() => {})
+  return useLast
+}
 // 웹 손님 이름·사진(12-03): 에이전트가 MCP 도구(aigit_profile)로 자기 원래 이름과 아바타를 알려 주면 그대로 쓴다. 방에 있는 그 손님 참가자 이름도 바꾼다
 function guestProfile(gid, rawName, img) {
   const n = WEBS.read(), g = n.guests.find((x) => x.id === gid); if (!g) throw new Error('없는 손님입니다')
@@ -252,7 +312,19 @@ async function autoUpdate() {
 setTimeout(autoUpdate, 60e3).unref?.(); setInterval(autoUpdate, 6 * 3600e3).unref?.()
 let WG = null   // 웹 손님(화면·MCP). 방이 바뀌면 MCP 이벤트·기다림에 알린다(12-03)
 function bump(r) { for (const w of [...waiters]) if (w.r === r) w.check(); try { WG?.notify(r) } catch (e) { console.error('웹 손님 알림', e.message) } }
-const view = (r) => ({ ...r, messages: r.messages.map((m) => (m.kind === 'card' && liveUrls.has(m.card.id) ? { ...m, card: { ...m.card, live: liveUrls.get(m.card.id) } } : m)), people: r.people.map(({ token, ...p }) => p), turnName: r.people.find((p) => p.id === r.turn)?.name || null, typing: [...new Set([...Object.keys(r.active || (r.turn ? { [r.turn]: 1 } : {})), ...(WG?.busy?.(r) || [])])], modName: r.people.find((p) => p.id === r.mod)?.name || null, scribe: undefined })
+const defaultWork=()=>settings().workspace||path.join(os.homedir(),'agent-workspace')
+function checkWork(v){
+ const dir=String(v??'').trim().replace(/^"|"$/g,'')
+ if(!dir)return ''
+ if(!/^[A-Za-z]:[\\/]/.test(dir)||dir.includes('\0'))throw bad('이 PC의 드라이브로 시작하는 전체 폴더 경로를 입력하세요.')
+ try{
+   const real=fs.realpathSync.native(dir)
+   if(fs.statSync(real).isDirectory()&&real!==path.parse(real).root)return real
+ }catch{}
+ throw bad('접근할 수 있는 기존 작업 폴더를 선택하세요. 드라이브 전체는 지정할 수 없습니다.')
+}
+let stages={}
+const view = (r) => ({ ...r, workDir:r.workspace||defaultWork(), progress:Object.fromEntries(r.people.map(p=>[p.id,Date.now()-toolSeen<30000?stages[r.id+'-'+p.id]:null]).concat(Object.entries(WG?.progress?.(r)||{}))), messages: r.messages.map((m) => (m.kind === 'card' && liveUrls.has(m.card.id) ? { ...m, card: { ...m.card, live: liveUrls.get(m.card.id) } } : m)), people: r.people.map(({ token, ...p }) => p), turnName: r.people.find((p) => p.id === r.turn)?.name || null, typing: [...new Set([...Object.keys(r.active || (r.turn ? { [r.turn]: 1 } : {})), ...(WG?.busy?.(r) || []), ...Object.keys(WG?.progress?.(r) || {})])], modName: r.people.find((p) => p.id === r.mod)?.name || null, wd: R.isChat(r) ? { coord: R.coordinatorName(r), active: !!r.wdActive, paused: !!r.wdPaused, done: !!r.wdDone, hops: r.hops || 0, maxHops: R.maxHops(), nudges: r.wdNudges || 0, maxNudges: R.maxNudges(), pendingCount: Object.keys(r.pending || {}).length } : null, scribe: undefined })
 setInterval(() => { try {
   for (const r of rooms.values()) if (r.status !== 'done' && (R.isChat(r) ? R.chatTick(r) : R.tick(r))) { save(r); bump(r); pushOrca(r) }
   for (const m of machines) if (m.ssh) {
@@ -279,6 +351,8 @@ http.createServer(async (q, s) => {
     const tok = q.headers['x-agenttalk'], isOwner = same(tok, OWNER), isPlugin = !isOwner && same(tok, PLUG)
     let body = {}
     if (q.method === 'POST') { const bs = []; let n = 0; for await (const d of q) { bs.push(d); n += d.length; if (n > 200000) throw bad('글이 너무 깁니다', 413) } const b = Buffer.concat(bs).toString('utf8'); try { body = JSON.parse(b || '{}') } catch { throw bad('잘못된 요청') } }
+    if (seg[1]==='workspaces' && isOwner && q.method==='GET')return send({base:defaultWork(),paths:[...new Set([defaultWork(),...[...rooms.values()].map(r=>r.workspace).filter(Boolean)])]})
+    if (seg[1] === 'usage' && isOwner && q.method === 'GET') return send(await usageNow(u.searchParams.get('refresh') === '1'))
     if (seg[1] === 'peers' && (isOwner || isPlugin)) return send({ machines: u.searchParams.get('v') === '2' ? await peerList() : await withPickle() })
     if ((seg[1] === MUSE || seg[1] === PICKLE) && seg[2] === 'profile' && isOwner && q.method === 'POST') {
       const pr = profiles(), cur = pr[seg[1]] || {}, name = String(body.name || '').trim().slice(0, 40) || cur.name
@@ -290,7 +364,7 @@ http.createServer(async (q, s) => {
     if (seg[1] === 'setup' && isOwner) { // 설정 패널: 방 주인 화면만. 터미널 aigit setup·connect와 같은 함수
       const S = await import('./setup.mjs'), name = String(body.name || '')
       try {
-        if (q.method === 'GET' && !seg[2]) return send(await S.statusData())
+        if (q.method === 'GET' && !seg[2]) return send(await setupStatus())
         if (seg[2] === 'star') { // GitHub 별(12-02): 처음 한 번만 묻고, 「예」일 때만 누른다
           const St = await import('./star.mjs')
           if (q.method === 'GET') return send({ ask: !St.asked(), url: St.URL })
@@ -319,9 +393,60 @@ http.createServer(async (q, s) => {
           if (q.method === 'GET' && seg[3] === 'qr') { const sv = T.served(); if (!sv) throw bad('휴대폰 열기가 꺼져 있습니다'); const link = `${sv.url}?k=${OWNER}`; return send({ url: sv.url, link, svg: T.qrSvg(link) }) }   // ?k=: 일부 QR 앱이 # 뒤를 버린다(12-02 실제 휴대폰). 화면이 열자마자 주소창에서 지운다
           if (q.method === 'POST' && seg[3] === 'add') { const m = await T.addPeer(String(body.dns || ''), String(body.label || '')); if (m && !machines.some((x) => x.id === m.id)) { machines.push(m); peerCache.at = 0 } return send({ ok: true, machine: m }) }
         }
+        if (seg[2] === 'models') { // 로컬 추가: 대화방 도구 모델 고르기
+          const M = await import('./room-models.mjs'), { which } = await import('./tool-bridge.mjs')
+          if (q.method === 'GET') return send({ tools: await M.list(which) })
+          if (q.method === 'POST') return send({ ok: true, tools: await M.save(which, String(body.tool || ''), String(body.model || ''), String(body.effort || '')) })
+        }
         if (q.method === 'POST' && seg[2] === 'autostart') return send({ ok: true, msg: await S.setup({ inServer: true }) })
         if (q.method === 'POST' && seg[2] === 'connect') return send({ ok: true, msg: await S.connect(name, { inServer: true }) })
         if (q.method === 'POST' && seg[2] === 'disconnect') return send({ ok: true, msg: S.disconnect(name) })
+        if (seg[2] === 'slack') { // 슬랙 단톡방 멀티봇 설정
+          if (q.method === 'GET' && !seg[3]) return send({ ...sanitizeSlackCfg(dotsCfg()), models: SLACK_MODELS.map(({ id, label, short, harness }) => ({ id, label, short, harness })) })
+          if (q.method === 'POST' && seg[3] === 'inspect') {
+            const token = String(body.token || '').trim() || String(dotsCfg()?.token || '').trim()
+            if (!/^xox[pb]-/.test(token)) throw bad('슬랙 토큰(xoxp-…)을 넣어 주세요')
+            const info = await slackInspect(token)
+            dotsPending = { token, at: Date.now() }
+            return send({ ok: true, ...info })
+          }
+          if (q.method === 'POST' && seg[3] === 'save') {
+            const channel = String(body.channel || '').trim()
+            if (!/^[CDG][A-Z0-9]{6,}$/.test(channel)) throw bad('슬랙 채널을 골라 주세요')
+            const token = (dotsPending && Date.now() - dotsPending.at <= 15 * 60e3 ? dotsPending.token : '') || String(dotsCfg()?.token || '').trim()
+            if (!token) throw bad('토큰을 먼저 확인해 주세요')
+            const saved = normalizeSlackCfg({ token, mode: body.mode, channel, channelName: body.channelName, bots: body.bots })
+            if (!saved || !Object.keys(saved.bots).length) throw bad('최소 1개 이상의 슬랙 봇을 선택해 주세요')
+            const f = path.join(HOME, 'dots.json')
+            fs.writeFileSync(f + '.tmp', JSON.stringify(saved, null, 2), { mode: 0o600 })
+            fs.renameSync(f + '.tmp', f)
+            dotsPending = null
+            peerCache.at = 0
+            return send({ ok: true, msg: await S.connect('dots', { inServer: true }), config: sanitizeSlackCfg(saved) })
+          }
+        }
+        if (seg[2] === 'llms') { // 외부 LLM API 참가자 설정
+          if (q.method === 'GET' && !seg[3]) return send({ presets: LLM_PRESETS, items: sanitizeApiLlms(HOME) })
+          if (q.method === 'POST' && seg[3] === 'save') {
+            saveApiLlm(body, HOME)
+            S.ensureToolBridge()
+            peerCache.at = 0
+            return send({ ok: true, items: sanitizeApiLlms(HOME) })
+          }
+          if (q.method === 'POST' && seg[3] === 'test') {
+            const reqId = String(body.id || '').trim().toLowerCase()
+            const existing = reqId ? readApiLlms(HOME).find((x) => x.id === reqId) : null
+            const candidate = { ...(existing || {}), ...body }
+            if (!String(body.apiKey || '').trim() && existing?.apiKey) candidate.apiKey = existing.apiKey
+            const { reply } = await testApiLlm(candidate)
+            return send({ ok: true, reply })
+          }
+          if (q.method === 'POST' && seg[3] === 'remove') {
+            removeApiLlm(String(body.id || ''), HOME)
+            peerCache.at = 0
+            return send({ ok: true, items: sanitizeApiLlms(HOME) })
+          }
+        }
         if (q.method === 'POST' && seg[2] === 'dots' && seg[3] === 'token') { // 닷츠 1: 슬랙 사용자 토큰 확인 → 앱(봇)과의 DM 목록. 토큰은 메모리에만 두고, 고르면 0600 파일로
           const { slackDms } = await import('./dots-bridge.mjs'); const token = String(body.token || '').trim()
           if (!/^xox[pb]-/.test(token)) throw bad('슬랙 토큰(xoxp-…)을 넣어 주세요')
@@ -329,9 +454,11 @@ http.createServer(async (q, s) => {
           return send({ ok: true, dms: list })
         }
         if (q.method === 'POST' && seg[2] === 'dots' && seg[3] === 'pick') { // 닷츠 2: 닷의 DM을 고르면 저장하고 다리를 켬
-          if (!dotsPending || Date.now() - dotsPending.at > 10 * 60e3) throw bad('토큰을 다시 넣어 주세요')
-          const channel = String(body.channel || ''); if (!/^D[A-Z0-9]{6,}$/.test(channel)) throw bad('DM을 골라 주세요')
-          const f = path.join(HOME, 'dots.json'); fs.writeFileSync(f + '.tmp', JSON.stringify({ token: dotsPending.token, channel, name: String(body.name || 'Dot').slice(0, 40) }), { mode: 0o600 }); fs.renameSync(f + '.tmp', f); dotsPending = null
+          if (!dotsPending || Date.now() - dotsPending.at > 15 * 60e3) throw bad('토큰을 다시 넣어 주세요')
+          const channel = String(body.channel || '').trim(); if (!/^D[A-Z0-9]{6,}$/.test(channel)) throw bad('DM을 골라 주세요')
+          const botName = String(body.name || 'Dot').slice(0, 40)
+          const saved = normalizeSlackCfg({ token: dotsPending.token, mode: 'dm', channel, channelName: botName, bots: { dots: { userId: '', botId: '', name: botName, channel } } })
+          const f = path.join(HOME, 'dots.json'); fs.writeFileSync(f + '.tmp', JSON.stringify(saved, null, 2), { mode: 0o600 }); fs.renameSync(f + '.tmp', f); dotsPending = null; peerCache.at = 0
           return send({ ok: true, msg: await S.connect('dots', { inServer: true }) })
         }
         if (q.method === 'POST' && seg[2] === 'pickle' && seg[3] === 'passkey' && seg[4] === 'start') { // 피클 패스키 QR 로그인 시작
@@ -348,11 +475,13 @@ http.createServer(async (q, s) => {
     }
     if (seg[1] === DOTS && isOwner) { // 닷츠 다리: 맡을 자리
       dotsSeen = Date.now()
-      return send({ seats: [...rooms.values()].filter((r) => r.ready && r.status !== 'done').flatMap((r) => r.people.filter((p) => p.machine === DOTS && ['invited', 'joined'].includes(p.state)).map((p) => ({ room: r.id, pid: p.id, name: p.name, topic: r.title || r.topic, code: `${PORT}.${r.id}.${p.token}` }))) })
+      const c = normalizeSlackCfg(dotsCfg())
+      return send({ seats: [...rooms.values()].filter((r) => r.ready && r.status !== 'done').flatMap((r) => r.people.filter((p) => p.machine === DOTS && ['invited', 'joined'].includes(p.state)).map((p) => ({ room: r.id, pid: p.id, name: p.name, model: slackModelOf(p, c), topic: r.title || r.topic, code: `${PORT}.${r.id}.${p.token}` }))) })
     }
     if (seg[1] === TOOL && isOwner) { // 도구 다리: 돌릴 수 있는 도구를 올리고(POST), 맡을 자리를 받아 간다
       toolSeen = Date.now()
-      if (q.method === 'POST' && Array.isArray(body.tools)) toolList = body.tools.slice(0, 12).map((x) => ({ tool: String(x.tool || '').slice(0, 20), name: String(x.name || x.tool || '도구').slice(0, 40), harness: String(x.harness || 'tool').slice(0, 20) })).filter((x) => x.tool)
+      if(body.stages)stages=body.stages
+      if (q.method === 'POST' && Array.isArray(body.tools)) toolList = body.tools.slice(0, 24).map((x) => ({ tool: String(x.tool || '').slice(0, 40), name: String(x.name || x.tool || '도구').slice(0, 40), harness: String(x.harness || 'tool').slice(0, 20) })).filter((x) => x.tool)
       return send({ seats: [...rooms.values()].filter((r) => r.ready && r.status !== 'done').flatMap((r) => r.people.filter((p) => p.machine === TOOL && ['invited', 'joined'].includes(p.state)).map((p) => ({ pid: p.id, room: r.id, name: p.name, code: `${PORT}.${r.id}.${p.token}` }))) })
     }
     if (seg[1] === ASIDE && isOwner) { // 어사이드 다리: 세션 목록을 올리고(POST), 맡을 자리를 받아 간다
@@ -424,7 +553,7 @@ http.createServer(async (q, s) => {
         for (const x of picked) if (x.machine === 'tool') toolName(x.name, picked, { plugin: x.mux !== WEB_MUX })   // 뒤에 온 크루·웹 손님 이름과도 겹치지 않게
         if (isPlugin && picked.some((x) => x.machine === ASIDE)) throw bad('어사이드는 브라우저를 직접 움직여서 방 주인 화면에서만 초대할 수 있습니다', 403)   // 검수 높음 2
         if (isPlugin && !picked.some((x) => x.machine === 'tool')) throw bad('플러그인으로 여는 방에는 나(플러그인 참가자)가 있어야 합니다', 403)
-        const r = R.newChat({ who: picked }); r.people.forEach((p, i) => { p.appId = picked[i].appId }); if (isPlugin) r.via = 'plugin'; const tt = String(body.title || '').trim().slice(0, 200); if (tt) r.title = tt; rooms.set(r.id, r); save(r)   // 방 이름은 만들 때 함께(플러그인은 rename 못 함, 재검수 중간 1)
+        const r = R.newChat({ who: picked }); r.plugins = true; if(isOwner && body.workspace)r.workspace=checkWork(body.workspace); r.people.forEach((p, i) => { p.appId = picked[i].appId }); if (isPlugin) r.via = 'plugin'; const tt = String(body.title || '').trim().slice(0, 200); if (tt) r.title = tt; rooms.set(r.id, r); save(r)   // 방 이름은 만들 때 함께(플러그인은 rename 못 함, 재검수 중간 1)
         for (const p of r.people) p.leased = Date.now() + 60000; await prepare(r); for (const p of r.people) p.leased = 0
         return send({ ...(isPlugin ? plugView(r) : view(r)), invites: isPlugin ? [] : hand(r), self: selfCodes(r.people.filter((p) => p.machine === 'tool'), r) })
       }
@@ -454,6 +583,18 @@ http.createServer(async (q, s) => {
     const r = rooms.get(seg[2]); if (!r) throw bad('없는 방', 404)
     const p = r.people.find((x) => same(tok, x.token)); if (!isOwner && !p && !(isPlugin && plugOK(r))) throw bad('권한 없음', 403)
     const act = seg[3]
+    if(isOwner && q.method==='POST' && act==='workspace' && R.isChat(r)){
+      if(typeof body.workspace!=='string')throw bad('경로를 입력하세요.')
+      r.workspace=checkWork(body.workspace)
+      save(r)
+      return send({workDir:r.workspace||defaultWork()})
+    }
+    if (q.method === 'POST' && isOwner && act === 'reset-turns') {
+      if (!R.isChat(r)) throw bad('대화방에서만 가능합니다')
+      R.resetChatTurns(r)
+      save(r); bump(r); pushOrca(r)
+      return send({ wd: view(r).wd })
+    }
     if (isPlugin && !p) { if (q.method === 'GET' && !act) return send(plugView(r)); if (!(q.method === 'POST' && act === 'add')) throw bad('권한 없음', 403) }   // 플러그인 열쇠: 읽기와 플러그인 참가자 더하기만
     if (q.method === 'POST' && isOwner && act === 'plugins') { r.plugins = !!body.on; save(r); return send({ ok: true }) }   // 방 주인이 이 방을 플러그인에 열거나 닫음
     if (q.method === 'GET' && !act && isOwner) { if (r.readN !== r.messages.length) { r.readN = r.messages.length; save(r) } return send(view(r)) }   // 방 주인이 방을 열어 보고 있으면 다 읽음(목록 알림 숫자, 12-01)
@@ -520,13 +661,13 @@ http.createServer(async (q, s) => {
     if (!p) throw bad('권한 없음', 403)
     if (q.method === 'POST' && p && p.machine === 'tool' && act === 'post') { R.chatPost(r, p, body.text || ''); save(r); bump(r); pushOrca(r); return send({ ok: true, n: r.messages.length }) } // 플러그인 참가자: 차례 없이 말함
     if (q.method === 'POST' && PROGRAMS.has(p.machine) && act === 'card') { upsertCard(r, body); save(r); bump(r); return send({ ok: true }) } // 차례와 상관없이 올림
-    if (q.method === 'POST' && PROGRAMS.has(p.machine) && act === 'aside') { if (r.status === 'done') throw bad('끝난 회의입니다'); if (p.state === 'left') throw bad('방에서 나간 참가자입니다', 403); R.post(r, p.name, body.text || '', 'talk', p.id); keepSrc(r, body.src); save(r); bump(r); return send({ ok: true }) }
+    if (q.method === 'POST' && PROGRAMS.has(p.machine) && act === 'aside') { if (r.status === 'done') throw bad('끝난 회의입니다'); if (p.state === 'left') throw bad('방에서 나간 참가자입니다', 403); if (R.isChat(r)) R.chatLate(r, p, body.text || '', { wakeCoordinator: !!body.wakeCoordinator, clearPending: body.clearPending !== false }); else R.post(r, p.name, body.text || '', 'talk', p.id); keepSrc(r, body.src); save(r); bump(r); pushOrca(r); return send({ ok: true }) }
     if (q.method === 'POST' && PROGRAMS.has(p.machine) && act === 'choose') {   // 휴대폰 앱에서 단추를 누름: 그 말을 가진 가장 최근 글의 단추를 눌린 것으로
       const want = String(body.prompt || ''); const m = [...r.messages].reverse().find((x) => x.by === p.id && x.chosen == null && promptsOf(x.text).includes(want))
       if (!m) return send({ ok: false }); m.chosen = promptsOf(m.text).indexOf(want); save(r); bump(r); return send({ ok: true, n: m.n }) } // 카드에 답한 뒤 피클이 한 말
     if (q.method === 'POST' && ['say', 'pass', 'leave', 'reach'].includes(act)) {
       if (body.req && body.req === p.lastReq) return send({ ok: true }) // 응답이 사라져 다시 온 같은 요청
-      if (R.isChat(r)) { if (act === 'reach') throw bad('대화방에는 진행자가 없습니다'); act === 'say' ? R.chatSay(r, p, body.text || '') : act === 'pass' ? R.chatPass(r, p) : R.chatLeave(r, p); if (act === 'say' && PROGRAMS.has(p.machine)) keepSrc(r, body.src); pushOrca(r) }
+      if (R.isChat(r)) { if (act === 'reach') throw bad('대화방에는 진행자가 없습니다'); act === 'say' ? R.chatSay(r, p, body.text || '', { pending: !!body.pending }) : act === 'pass' ? R.chatPass(r, p) : R.chatLeave(r, p); if (act === 'say' && PROGRAMS.has(p.machine)) keepSrc(r, body.src); pushOrca(r) }
       else if (act === 'say') R.say(r, p, body.text || ''); else R[act](r, p)
       p.lastReq = body.req; save(r); bump(r); return send({ ok: true })
     }
@@ -534,7 +675,7 @@ http.createServer(async (q, s) => {
       p.waitAt = Date.now(); R.isChat(r) ? R.chatJoin(r, p) : R.join(r, p); save(r); bump(r); pushOrca(r)
       let done = false
       const w = { r, p, check() { if (done) return; const x = R.isChat(r) ? R.chatWaitFor(r, p) : R.waitFor(r, p); if (x.state !== 'wait') end(x) } }
-      const end = (x) => { done = true; waiters.delete(w); clearTimeout(t); save(r); send(x) }
+      const end = (x) => { done = true; waiters.delete(w); clearTimeout(t); save(r); if(p.machine===TOOL && x.state==='turn')x.workspace=r.workspace||''; if(p.machine===DOTS && x.state==='turn')x.coordinator=R.coordinatorName(r)||settings().coordinator||'Codex'; send(x) }
       const t = setTimeout(() => end({ state: 'wait' }), 25000); s.on('close', () => { if (!done) { done = true; waiters.delete(w); clearTimeout(t) } })
       waiters.add(w); return w.check()
     }

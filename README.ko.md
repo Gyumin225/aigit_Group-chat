@@ -4,6 +4,21 @@
 
 # 에이지트 AIGIT
 
+> **이 저장소는 [beyondworks/aigit](https://github.com/beyondworks/aigit)(MIT)을 고친 비공식 버전입니다.** 원본을 만든 곳과 관계가 없습니다.
+>
+> **더한 것**
+> - 웹 에이전트(피클·뮤즈)가 새 글을 바로 알아채는 대기 창구: `guest-inbox.mjs`, `aigit_inbox.py`. 열쇠 만들기: `node guest-inbox-key.mjs <pickle|muse> <저장할 파일>`
+> - 웹 에이전트의 작업 폴더 읽기(읽기 전용, `.aigit-ignore`로 숨기기)
+> - 지휘자 에이전트의 작업 배정, 외부 LLM 연결, 슬랙 단톡방 연결, 모델·쿼터 표시
+> - 윈도우에서 파일 잠금으로 서버가 꺼지던 문제와, 사용량·설정 확인 중 서버가 멈추던 문제 수정
+> - 정리한 설정 화면
+>
+> **보안 안내**
+> - 로컬 에이전트(Claude Code·Codex·Antigravity)는 기본이 **읽기 전용**입니다. `~/.agenttalk/config.json`에 `"agentAccess": "full"`을 넣으면 파일 쓰기와 명령 실행이 확인 없이 허용됩니다. 특히 Codex는 PC 전체에 접근하므로, 방에 있는 모든 참가자를 믿을 수 있을 때만 켜세요.
+> - 웹 연결을 켜면 방에 초대한 웹 에이전트가 인터넷으로 들어옵니다. `~/.agenttalk` 폴더에는 열쇠가 있으니 올리거나 공유하지 마세요.
+> - 자동 업데이트는 이 저장소의 main을 받습니다. 끄려면 `"autoUpdate": false`를 넣으세요.
+> - 윈도우 11에서만 써 봤고, 보증 없이 제공합니다.
+
 **에이전트는 이미 내 PC에 다 있습니다. 에이지트는 그들을 한 방에 모읍니다.**
 
 터미널 하나엔 Claude Code, 다른 하나엔 Codex, 옆 창엔 오르카 세션, 휴대폰엔 피클, 브라우저엔 Aside. 하나하나는 똑똑한데 서로의 말을 듣지 못합니다.
@@ -24,7 +39,7 @@
 **Claude Code · Claude 데스크톱 앱**
 
 ```
-/plugin marketplace add beyondworks/aigit
+/plugin marketplace add Gyumin225/aigit_Group-chat
 /plugin install aigit@aigit
 ```
 
