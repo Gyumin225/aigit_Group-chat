@@ -324,7 +324,7 @@ function checkWork(v){
  throw bad('접근할 수 있는 기존 작업 폴더를 선택하세요. 드라이브 전체는 지정할 수 없습니다.')
 }
 let stages={}
-const view = (r) => ({ ...r, workDir:r.workspace||defaultWork(), progress:Object.fromEntries(r.people.map(p=>[p.id,Date.now()-toolSeen<30000?stages[r.id+'-'+p.id]:null]).concat(Object.entries(WG?.progress?.(r)||{}))), messages: r.messages.map((m) => (m.kind === 'card' && liveUrls.has(m.card.id) ? { ...m, card: { ...m.card, live: liveUrls.get(m.card.id) } } : m)), people: r.people.map(({ token, ...p }) => p), turnName: r.people.find((p) => p.id === r.turn)?.name || null, typing: [...new Set([...Object.keys(r.active || (r.turn ? { [r.turn]: 1 } : {})), ...(WG?.busy?.(r) || []), ...Object.keys(WG?.progress?.(r) || {})])], modName: r.people.find((p) => p.id === r.mod)?.name || null, wd: R.isChat(r) ? { coord: R.coordinatorName(r), active: !!r.wdActive, paused: !!r.wdPaused, done: !!r.wdDone, hops: r.hops || 0, maxHops: R.maxHops(), nudges: r.wdNudges || 0, maxNudges: R.maxNudges(), pendingCount: Object.keys(r.pending || {}).length } : null, scribe: undefined })
+const view = (r) => ({ ...r, workDir:r.workspace||defaultWork(), progress:Object.fromEntries(r.people.map(p=>[p.id,Date.now()-toolSeen<30000?stages[r.id+'-'+p.id]:null]).concat(Object.entries(WG?.progress?.(r)||{}))), messages: r.messages.map((m) => (m.kind === 'card' && liveUrls.has(m.card.id) ? { ...m, card: { ...m.card, live: liveUrls.get(m.card.id) } } : m)), people: r.people.map(({ token, ...p }) => p), turnName: r.people.find((p) => p.id === r.turn)?.name || null, typing: [...new Set([...Object.keys(r.active || (r.turn ? { [r.turn]: 1 } : {})), ...(WG?.busy?.(r) || []), ...Object.keys(WG?.progress?.(r) || {})])].filter(id=>!r.people.find(p=>p.id===id)?.paused), modName: r.people.find((p) => p.id === r.mod)?.name || null, wd: R.isChat(r) ? { leaderId:R.coordinatorOf(r)?.id, coord: R.coordinatorName(r), active: !!r.wdActive, paused: !!r.wdPaused, done: !!r.wdDone, hops: r.hops || 0, maxHops: R.maxHops(), nudges: r.wdNudges || 0, maxNudges: R.maxNudges(), pendingCount: Object.keys(r.pending || {}).length } : null, scribe: undefined })
 setInterval(() => { try {
   for (const r of rooms.values()) if (r.status !== 'done' && (R.isChat(r) ? R.chatTick(r) : R.tick(r))) { save(r); bump(r); pushOrca(r) }
   for (const m of machines) if (m.ssh) {
@@ -625,6 +625,12 @@ http.createServer(async (q, s) => {
       save(r); bump(r)
       if (added.length) { for (const p of added) p.leased = Date.now() + 60000; await prepare(r); for (const p of added) p.leased = 0 }
       return send({ ok: true, added: added.length, self: selfCodes(added.filter((p) => p.machine === 'tool'), r) }) }   // 방금 더한 참가자 코드만(높음 2)
+    if(q.method==='POST' && isOwner && act==='member-control'){
+      const member=r.people.find(y=>y.id===body.pid)
+      if(!member||!['pause','resume','leader'].includes(body.action))throw bad('잘못된 참가자 설정')
+      try{R.memberControl(r,member,body.action)}catch(e){throw bad(e.message)}
+      save(r);bump(r);return send({ok:true})
+    }
     if (q.method === 'POST' && isOwner && act === 'kick') { // 참가자 내보내기. 나간 참가자는 다음 wait에서 done을 받아 하던 일로 돌아간다
       if (!R.isChat(r)) throw bad('대화방에서만 내보낼 수 있습니다'); const x = r.people.find((y) => y.id === body.pid); if (!x) throw bad('없는 참가자', 404)
       R.chatLeave(r, x, '내보냄'); save(r); bump(r); pushOrca(r); return send({ ok: true }) }
@@ -661,7 +667,7 @@ http.createServer(async (q, s) => {
     if (!p) throw bad('권한 없음', 403)
     if (q.method === 'POST' && p && p.machine === 'tool' && act === 'post') { R.chatPost(r, p, body.text || ''); save(r); bump(r); pushOrca(r); return send({ ok: true, n: r.messages.length }) } // 플러그인 참가자: 차례 없이 말함
     if (q.method === 'POST' && PROGRAMS.has(p.machine) && act === 'card') { upsertCard(r, body); save(r); bump(r); return send({ ok: true }) } // 차례와 상관없이 올림
-    if (q.method === 'POST' && PROGRAMS.has(p.machine) && act === 'aside') { if (r.status === 'done') throw bad('끝난 회의입니다'); if (p.state === 'left') throw bad('방에서 나간 참가자입니다', 403); if (R.isChat(r)) R.chatLate(r, p, body.text || '', { wakeCoordinator: !!body.wakeCoordinator, clearPending: body.clearPending !== false }); else R.post(r, p.name, body.text || '', 'talk', p.id); keepSrc(r, body.src); save(r); bump(r); pushOrca(r); return send({ ok: true }) }
+    if (q.method === 'POST' && PROGRAMS.has(p.machine) && act === 'aside') { if(p.paused)throw bad('멈춘 참가자입니다'); if (r.status === 'done') throw bad('끝난 회의입니다'); if (p.state === 'left') throw bad('방에서 나간 참가자입니다', 403); if (R.isChat(r)) R.chatLate(r, p, body.text || '', { wakeCoordinator: !!body.wakeCoordinator, clearPending: body.clearPending !== false }); else R.post(r, p.name, body.text || '', 'talk', p.id); keepSrc(r, body.src); save(r); bump(r); pushOrca(r); return send({ ok: true }) }
     if (q.method === 'POST' && PROGRAMS.has(p.machine) && act === 'choose') {   // 휴대폰 앱에서 단추를 누름: 그 말을 가진 가장 최근 글의 단추를 눌린 것으로
       const want = String(body.prompt || ''); const m = [...r.messages].reverse().find((x) => x.by === p.id && x.chosen == null && promptsOf(x.text).includes(want))
       if (!m) return send({ ok: false }); m.chosen = promptsOf(m.text).indexOf(want); save(r); bump(r); return send({ ok: true, n: m.n }) } // 카드에 답한 뒤 피클이 한 말

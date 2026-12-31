@@ -187,6 +187,7 @@ html.glass ::-webkit-scrollbar-thumb{background:rgba(127,127,127,.25)}
  .tsqr{padding-left:8px}.pkqr{margin-left:0;flex-direction:column;align-items:center;text-align:center}.pkq{justify-items:center}.mn,html.glass .mn{left:10px;width:calc(100% - 20px)}}
 @media(hover:none){.more{opacity:1}}
 .workinput{padding:10px 16px;font-size:13px;display:block}.workinput[hidden],#workBtn[hidden]{display:none}.workinput input{display:block;width:100%;box-sizing:border-box;border:1px solid var(--mutfg);background:transparent;color:inherit;border-radius:8px;padding:9px;margin:6px 0}.workinput small{color:var(--mutfg);overflow-wrap:anywhere}#workBtn{font-size:12px;max-width:34%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:6px 8px;border-radius:8px;color:var(--fg);background:var(--acc)}#workError{padding:0 16px;color:#ce5143}#workDlg[open]{display:block}
+.pop:has(.memberActions){max-width:min(420px,calc(100vw - 16px));width:410px}.pop .row:has(.memberActions){flex-wrap:wrap;height:auto;row-gap:6px}.memberActions{display:flex;gap:5px;margin-left:auto}.memberActions button{color:inherit;border:1px solid var(--line);border-radius:7px;padding:4px 7px;font:inherit;font-size:12px;background:transparent;cursor:pointer}.memberActions button:hover{background:var(--hover)}.memberActions button:disabled{color:var(--acc);cursor:default}.leaderChoice{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;font-size:12px;cursor:pointer}.memberActions .leaderChoice{color:var(--mutfg)}.leaderChoice input{appearance:none;width:14px;height:14px;margin:0;border:2px solid currentColor;border-radius:50%;color:inherit;cursor:pointer}.leaderChoice input:checked{background:radial-gradient(circle,currentColor 45%,transparent 50%)}.memberActions .leaderChoice:has(:checked){color:var(--ok);font-weight:600}@media(forced-colors:active){.leaderChoice input{appearance:auto}}.memberActions button.resume{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -374,11 +375,22 @@ for(const m of r.messages){if(m.kind==='note'){w.append(E('div','note',m.text));
 if(m.kind==='owner'){const d=E('div','me'),bb=E('div','bb');if(/\]\(media:/.test(m.text))bb.append(md(m.text));else bb.textContent=m.text;d.append(bb);w.append(d);continue}   // 첨부가 든 내 글은 그림·파일로 보이게
 const p=by[m.by]||r.people.find(x=>x.name===m.from)||{},d=E('div','msg'),c=E('div'),h=E('div','h');h.append(E('b','',pn(m.from,p.machine)),E('time','',tm(m.at)));c.append(h)
 if(m.kind==='card')c.append(card(id,m.card));else{PCTX={n:m.n,chosen:m.chosen,k:0};c.append(md(m.text));PCTX=null}d.append(hicon(p.harness||(p.machine==='pickle'||p.machine==='muse'?p.machine:'claude'),m.from),c);w.append(d)}
-const ty=(r.typing||(r.turn?[r.turn]:[])).map(id=>by[id]).filter(Boolean);const tw=ty.filter(p=>!r.progress?.[p.id]?.wait);if(tw.length){const t=E('div','typing'),ds=E('span','dots'),st=E('span','tstack');ds.append(E('i'),E('i'),E('i'));st.append(...tw.slice(0,3).map(p=>hicon(p.harness||(['pickle','muse','aside','dots'].includes(p.machine)?p.machine:'claude'),p.name)));const nm=tw.slice(0,2).map(p=>pn(p.name,p.machine)).join(', ')+(tw.length>2?(LANG==='ko'?` 외 ${tw.length-2}명`:` +${tw.length-2}`):'');t.append(st,E('span','',S.typing(nm)),ds);w.append(t)}
+const latestOwner=r.messages.findLast(x=>x.kind==='owner')
+const taskFor=p=>{
+ const name=p.name.split(' - ')[0], lead=p.id===r.wd?.leaderId
+ const a=r.progress?.[p.id]
+ const limit=p.ib && !a?.wait && p.ib.seen>p.ib.done ? p.ib.seen : r.messages.length
+ return r.messages.slice(0,limit).findLast(x=> (x.kind==='owner'||x.kind==='talk') && x.by!==p.id && ((lead&&x.kind==='owner'&&(x.leaderId===undefined||x.leaderId===p.id))||x.text?.toLowerCase().includes('@'+name.toLowerCase())||/@(all|전체|모두)(?=\s|$)/i.test(x.text)))
+}
+const ongoing=(r.typing||(r.turn?[r.turn]:[])).map(id=>by[id]).filter(Boolean)
+const ty=ongoing.filter(p=>!latestOwner || taskFor(p)?.n>=latestOwner.n || (p.name.split(' - ')[0]===r.wd?.coord))
+const earlier=ongoing.filter(p=>!ty.includes(p))
+const tw=ty.filter(p=>!r.progress?.[p.id]?.wait);if(tw.length){const t=E('div','typing'),ds=E('span','dots'),st=E('span','tstack');ds.append(E('i'),E('i'),E('i'));st.append(...tw.slice(0,3).map(p=>hicon(p.harness||(['pickle','muse','aside','dots'].includes(p.machine)?p.machine:'claude'),p.name)));const nm=tw.slice(0,2).map(p=>pn(p.name,p.machine)).join(', ')+(tw.length>2?(LANG==='ko'?` 외 ${tw.length-2}명`:` +${tw.length-2}`):'');t.append(st,E('span','',S.typing(nm)),ds);w.append(t)}
+if(earlier.length)w.append(E('div','note','이전 작업 · '+earlier.map(p=>p.name.split(' - ')[0]).join(', ')))
 for(const p of ty){
  const a=r.progress?.[p.id],at=a?.at||r.active?.[p.id]
  const name=p.name.split(' - ')[0]
- const m=r.messages.slice().reverse().find(x=>x.kind==='owner'||(x.kind==='talk'&&x.by!==p.id&&x.text?.includes('@'+name)))
+ const m=taskFor(p)
  const line=E('div','workstatus')
  line.style.cssText='font-size:12px;color:var(--mutfg);margin:5px 0;overflow-wrap:anywhere'
  line.append(E('b','',name+' · '+(a?.label||'응답 대기')))
@@ -389,6 +401,38 @@ for(const p of ty){
 }   // 여럿이 동시에 답하는 중(12-02)
 L.replaceChildren(w);if(stick)L.scrollTop=L.scrollHeight}
 function whoPop(){if(!R)return;const chat=R.kind==='chat'&&R.status!=='done';popAt($('who'),[E('div','ph',S.members),...R.people.filter(p=>p.state!=='left').map(p=>{const d=E('div','row'),st=p.state==='joined'?(R.turn===p.id?'working':'idle'):p.state;d.append(dot(st),hicon(p.harness||(p.machine==='pickle'||p.machine==='muse'?p.machine:'claude'),p.name),E('span','n',p.name));const s=E('small','',p.error||({invited:S.invited,left:S.left,absent:S.absent})[p.state]||STL(ST(st)));d.append(s)
+ if(chat&&p.state==='joined'){
+ const bar=E('div','memberActions'),ko=LANG==='ko',rid=R.id
+ if(p.paused)s.textContent=ko?'멈춤':'Paused'
+ function control(action,label,tip,disabled=false){
+ const b=E('button',action,label);b.type='button';b.title=tip;b.disabled=disabled;b.ariaLabel=p.name+' '+label
+ b.onclick=async e=>{e.stopPropagation();b.disabled=true;try{await api('rooms/'+rid+'/member-control',{pid:p.id,action});if(R?.id===rid){await room();whoPop()}}catch(err){b.disabled=false;alert(err.message)}}
+ bar.append(b)}
+ const lead=R.wd?.leaderId===p.id
+ if((p.machine!=='tool'||(p.mux==='웹 연결'&&['dots','muse','pickle'].includes(p.harness)))&&!p.paused){
+ const label=E('label','leaderChoice'),radio=E('input')
+ radio.type='radio';radio.name='leader-'+rid;radio.value=p.id;radio.checked=lead
+ radio.setAttribute('aria-label',p.name+(ko?' 지휘자':' lead'))
+ label.title=ko?'이 방의 다음 요청부터 적용':'For future requests in this room'
+ label.append(radio,ko?'지휘자':'Lead')
+ label.onclick=e=>e.stopPropagation()
+ radio.onchange=async()=>{
+  const group=[...$('pop').querySelectorAll('.leaderChoice input')]
+  group.forEach(el=>el.disabled=true)
+  try{
+   await api('rooms/'+rid+'/member-control',{pid:p.id,action:'leader'})
+   if(R?.id===rid)await room()
+  }catch(err){alert(err.message)}
+  finally{
+   if(R?.id===rid)group.forEach(el=>{el.checked=el.value===String(R.wd?.leaderId);el.disabled=false})
+  }
+ }
+ bar.append(label)
+ }
+ if(p.paused)control('resume',ko?'재개':'Resume',ko?'새 요청부터 받기':'Accept new requests')
+ else control('pause',ko?'멈춤':'Pause',ko?'이 방의 호출과 답변을 중지합니다. 외부 작업은 계속될 수 있습니다.':'Pause messages in this room. External jobs may continue.')
+ d.append(bar)
+ }
  if(chat&&p.state!=='left'){const x=E('button','kick');x.type='button';x.title=x.ariaLabel=S.kick;x.innerHTML='<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
   x.onclick=ev=>{ev.stopPropagation();if(!x.classList.contains('sure')){x.classList.add('sure');x.textContent=S.kick;popAt($('who'),[...$('pop').childNodes]);setTimeout(()=>{if(x.isConnected&&x.classList.contains('sure')){x.classList.remove('sure');whoPop()}},3000);return}
    x.disabled=true;api(`rooms/${R.id}/kick`,{pid:p.id}).then(room).then(whoPop).catch(er=>{x.disabled=false;x.textContent=er.message})};d.append(x)}

@@ -72,7 +72,7 @@ export function startWebGuest({ PORT, HOME, rooms, R, save, bump, pushOrca, owne
   const who = () => String(owner() || '방 주인').replace(/님$/, '') + '님'   // 설정 이름에 이미 「님」이 붙어 있어도 한 번만
   const cookie = (q) => { const m = /(?:^|;\s*)ag_s=([A-Za-z0-9_-]+)/.exec(q.headers.cookie || ''); return m ? m[1] : '' }
   const mine = (gid) => [...rooms.values()].filter((r) => R.isChat(r) && !r.archived && r.people.some((p) => isGuest(p, gid)))
-  const meIn = (r, gid) => r.people.find((p) => isGuest(p, gid))
+  const meIn = (r, gid) => r.people.find((p) => !p.paused && isGuest(p, gid))
   const name = (r, gid) => r.title || r.people.filter((p) => p.state !== 'left' && guestOf(p) !== gid).map((p) => String(p.name).split(' - ')[0]).join(', ') || '대화'
   const M = guestMcp({ W, rooms, R, save, bump, pushOrca, HOME, isGuest, guestOf, who, guestProfile, hasProfile, log: (...x) => console.log(new Date().toISOString(), ...x) })   // MCP 도구·이벤트(12-03)
   const I = guestInbox({ W, rooms, R, save, bump, pushOrca, HOME, isGuest, who, log: (...x) => console.log(new Date().toISOString(), ...x) })

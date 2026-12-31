@@ -129,7 +129,7 @@ export function guestMcp({ W, rooms, R, save, bump, pushOrca, HOME, isGuest, gue
 
   // ── 방 ─────────────────────────────────
   const mine = (gid) => [...rooms.values()].filter((r) => R.isChat(r) && !r.archived && r.people.some((p) => isGuest(p, gid)))
-  const meIn = (r, gid) => r.people.find((p) => isGuest(p, gid))
+  const meIn = (r, gid) => r.people.find((p) => !p.paused && isGuest(p, gid))
   const rname = (r, gid) => r.title || r.people.filter((p) => p.state !== 'left' && guestOf(p) !== gid).map((p) => String(p.name).split(' - ')[0]).join(', ') || '대화'
   const line = (m) => ({ n: m.n, from: m.kind === 'owner' ? `${who()} (방 주인)` : m.from, owner: m.kind === 'owner', text: m.kind === 'card' ? `(카드: ${m.card?.question || m.card?.service || m.card?.kind || ''})` : m.text, at: new Date(m.at).toISOString() })
   const mentions = (r, p, m) => { try { return R.called(r, m.text || '').includes(p.id) } catch { return false } }
@@ -160,7 +160,7 @@ export function guestMcp({ W, rooms, R, save, bump, pushOrca, HOME, isGuest, gue
       [r, p] = room(gid, a.room)
       const list = first ? r.messages.filter((m) => m.kind !== 'note').slice(-20) : unread(r, p)
       p.mcpRead = r.messages.length; save(r)
-      return { rule: RULE() + ASK(gid), room: r.id, name: rname(r, gid), messages: list.map(line) }
+      return { rule: RULE() + ASK(gid)+' '+R.leaderRule(r,p), conductor:R.coordinatorName(r), room: r.id, name: rname(r, gid), messages: list.map(m=>({...line(m),conductor:m.kind==='talk'&&m.by===m.leaderId&&m.by===R.coordinatorOf(r)?.id})) }
     }
     if (name === 'aigit_say') {
       const [r, p] = room(gid, a.room), text = String(a.text || '').trim().slice(0, 8000); if (!text) throw new Error('글이 비었습니다')
@@ -236,7 +236,7 @@ export function guestMcp({ W, rooms, R, save, bump, pushOrca, HOME, isGuest, gue
     for (const { id, s } of pick.values()) {
       const p = meIn(r, s.gid)
       const k = s.gid + '|' + r.id; if (timers.has(k)) { const latest=r.messages.at(-1); if(!latest||latest.by===p.id||!mentions(r,p,latest))continue; clearTimeout(timers.get(k)); timers.delete(k) }
-      const last = r.messages.at(-1), quick = !!last && last.by !== p.id && (mentions(r, p, last) || (last.kind === 'owner' && !(() => { try { return R.called(r, last.text || '').length > 0 } catch { return false } })()))   // 방 주인 글·나를 부른 글은 기다리지 않고 바로
+      const last = r.messages.at(-1), quick = !!last && last.by !== p.id && (mentions(r, p, last) || (last.kind === 'owner' && last.leaderId===p.id && R.coordinatorOf(r)?.id === p.id && !(() => { try { return R.called(r, last.text || '').length > 0 } catch { return false } })()))   // 방 주인 글·나를 부른 글은 기다리지 않고 바로
       timers.set(k, setTimeout(() => { timers.delete(k); fire(id, r.id).catch((e) => log('MCP 이벤트 오류', e.message)) }, quick ? 0 : 800))   // 짧게 묶는다(3초는 답이 늦게 느껴짐)
     }
   }
@@ -249,7 +249,7 @@ export function guestMcp({ W, rooms, R, save, bump, pushOrca, HOME, isGuest, gue
     const fresh = r.messages.slice(Math.max(0, from)).filter((m) => m.kind !== 'note' && m.by !== p.id)
     s.seen[rid] = r.messages.length; S.write(c)
     const named = (m) => { try { return R.called(r, m.text || '').length > 0 } catch { return false } }
-    const hits = fresh.filter((m) => mentions(r, p, m) || (only !== 'mention' && m.kind === 'owner' && !named(m)))   // 'all'도 owner_or_mention처럼: 다른 에이전트 글마다 깨우면 ChatGPT 실행 한도·비용이 샌다(12-03)   // 방 주인이 다른 참가자만 @로 불렀으면 깨우지 않는다(12-03)
+    const hits = fresh.filter((m) => mentions(r, p, m) || (only !== 'mention' && m.kind === 'owner' && !named(m) && m.leaderId===p.id && R.coordinatorOf(r)?.id === p.id))   // 'all'도 owner_or_mention처럼: 다른 에이전트 글마다 깨우면 ChatGPT 실행 한도·비용이 샌다(12-03)   // 방 주인이 다른 참가자만 @로 불렀으면 깨우지 않는다(12-03)
     if (!hits.length) return
     const m = hits.at(-1), eventId = 'evt_' + b64url(randomBytes(12))
     const ev = { eventId, name: EVENT, timestamp: new Date().toISOString(), cursor: null,
